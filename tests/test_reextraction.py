@@ -4,6 +4,7 @@ import asyncio
 
 import pytest
 
+import invoice_extractor.extraction.multi_invoice as multi_invoice
 import invoice_extractor.extraction.reextraction as reextraction
 from invoice_extractor.schema.schema import load_template_schema
 from invoice_extractor.schema.templates_config import TEMPLATE_PATH
@@ -437,3 +438,89 @@ def test_a_list_that_finds_the_skipped_row_is_accepted_with_charges_printed():
     short = [{"quantity": 1, "line_total": 5701.5}]
     full = [{"quantity": 1, "line_total": 5701.5}, {"quantity": 1, "line_total": 661.5}]
     assert reextraction._is_closer_to_total(full, short, {"invoice_total": 6443.0}, _PACKING_AND_CUSTOMS)
+
+
+_FREIGHT_TEXT = "Total │ 100.00\nADD AIR FREIGHT │ 10.00\nAmount Chargeable │ 110.00\n"
+
+
+def test_a_total_bridged_by_printed_charges_is_explained_in_the_warnings(monkeypatch):
+    monkeypatch.setattr(reextraction, "extract_invoice_header", _Sequenced([dict(_valid_header(), invoice_total=110.0)]))
+    monkeypatch.setattr(reextraction, "extract_line_items", _Sequenced([[_valid_item()]]))
+
+    result = _run(reextraction.extract_and_validate(_FREIGHT_TEXT, EXPORT_SCHEMA, "export", max_retries=2))
+
+    assert result["extraction_status"] == "validated"
+    notes = [w for w in result["warnings"] if w.startswith("[totals]")]
+    assert len(notes) == 1 and "ADD AIR FREIGHT" in notes[0] and "+10.00" in notes[0]
+
+
+def test_a_total_that_matches_the_items_adds_no_totals_note(monkeypatch):
+    monkeypatch.setattr(reextraction, "extract_invoice_header", _Sequenced([_valid_header()]))
+    monkeypatch.setattr(reextraction, "extract_line_items", _Sequenced([[_valid_item()]]))
+
+    result = _run(reextraction.extract_and_validate(_STUB_TEXT, EXPORT_SCHEMA, "export", max_retries=2))
+
+    assert not [w for w in result["warnings"] if w.startswith("[totals]")]
+
+
+_TWO_NUMBERS = {"invoice_number": "INV-1 / INV-2", "invoice_date": "2026-01-01", "invoice_total": "100.0",
+                "supplier_name": "ACME CORP"}
+
+
+def _invoices(*totals):
+    return {"invoices": [
+        {"header": {"invoice_number": f"INV-{i}"}, "sheets": {"ITEM": [{"line_total": t}]}}
+        for i, t in enumerate(totals, start=1)
+    ]}
+
+
+def test_a_bundle_with_a_priced_item_for_every_invoice_is_not_rejected():
+    assert multi_invoice.multi_invoice_rejection(_invoices(100.0, 200.0), "export") is None
+
+
+def test_one_priced_item_under_two_invoice_numbers_is_rejected():
+    message = multi_invoice.multi_invoice_rejection(_invoices(100.0, 0), "export")
+    assert "2 invoice numbers (INV-1, INV-2)" in message and "only 1 priced line item" in message
+
+
+def test_a_row_with_no_amount_does_not_count_as_a_priced_item():
+    shape = _invoices(100.0, None)
+    shape["invoices"][1]["sheets"]["ITEM"].append({"line_total": ""})
+    assert multi_invoice.multi_invoice_rejection(shape, "export") is not None
+
+
+def test_a_single_invoice_result_is_never_rejected():
+    assert multi_invoice.multi_invoice_rejection({"header": {}, "sheets": {"ITEM": []}}, "export") is None
+
+
+def test_a_pdf_with_two_invoice_numbers_and_one_item_is_flagged_rejected(monkeypatch):
+    items = [dict(_valid_item(), invoice_ref="INV-1", line_total=100.0),
+             dict(_valid_item(), invoice_ref="INV-2", quantity=0, unit_price=None, line_total=None)]
+    # The second invoice fails validation, so the pipeline retries once first.
+    monkeypatch.setattr(reextraction, "extract_invoice_header", _Sequenced([_TWO_NUMBERS, _TWO_NUMBERS]))
+    monkeypatch.setattr(reextraction, "extract_line_items", _Sequenced([items, items, items]))
+
+    result = _run(reextraction.extract_and_validate(_STUB_TEXT, EXPORT_SCHEMA, "export", max_retries=2))
+
+    assert "only 1 priced line item" in result["rejection"]
+    assert result["attempts"] >= 2
+
+
+def test_a_real_two_invoice_bundle_is_not_flagged_rejected(monkeypatch):
+    header = dict(_TWO_NUMBERS, invoice_total="100.0 / 200.0")
+    items = [dict(_valid_item(), invoice_ref="INV-1", line_total=100.0),
+             dict(_valid_item(), invoice_ref="INV-2", quantity=10, unit_price=20.0, line_total=200.0)]
+    monkeypatch.setattr(reextraction, "extract_invoice_header", _Sequenced([header]))
+    monkeypatch.setattr(reextraction, "extract_line_items", _Sequenced([items]))
+
+    result = _run(reextraction.extract_and_validate(_STUB_TEXT, EXPORT_SCHEMA, "export", max_retries=2))
+
+    assert "rejection" not in result
+
+
+def test_a_row_with_quantity_and_price_but_no_line_total_counts_as_priced():
+    shape = {"invoices": [
+        {"header": {"invoice_number": f"INV-{i}"}, "sheets": {"ITEM": [{"Item_Qty": 2, "Item_Unit_Price": 5.0}]}}
+        for i in (1, 2)
+    ]}
+    assert multi_invoice.multi_invoice_rejection(shape, "export") is None

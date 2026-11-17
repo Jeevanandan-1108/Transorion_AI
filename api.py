@@ -402,6 +402,35 @@ async def _process_pdf(
 
     extraction_time_seconds = round(time.perf_counter() - start_time, 2)
 
+    if extraction.get("rejection"):
+        logger.warning("'%s' rejected -- %s", filename, extraction["rejection"])
+        return {
+            "is_invoice": True,
+            "source_file": filename,
+            "shipment_type": resolved_type,
+            "detection": (
+                {"export_score": detection.export_score, "import_score": detection.import_score, "signal": detection.signal}
+                if detection else None
+            ),
+            "extraction_method": method,
+            "ocr_time_seconds": ocr_time_seconds,
+            "scan_quality": scan_quality,
+            "invoice_doc_type": invoice_doc_type,
+            "invoice_check": check_info,
+            "item_pages": [_pdf_page(p, pdf_pages) for p in pages_for_items] if pages_for_items else None,
+            "model": model if not orchestrate else extraction.get("models_used", [model])[-1],
+            "complexity": extraction.get("complexity") if orchestrate else None,
+            "models_used": extraction.get("models_used") if orchestrate else [model],
+            "extraction_time_seconds": extraction_time_seconds,
+            "token_usage": _add_usage(extraction["token_usage"], check_usage),
+            "header": {}, "sheets": {},
+            "warnings": scan_warnings + check_warnings + scope_warnings + type_warnings
+            + [f"multiple invoices: {extraction['rejection']}"],
+            "validation": {"valid": False, "status": "REJECTED", "errors": [], "warnings": []},
+            "attempts": extraction["attempts"],
+            "extraction_status": "failed",
+        }
+
     return {
         "is_invoice": True,
         "source_file": filename,

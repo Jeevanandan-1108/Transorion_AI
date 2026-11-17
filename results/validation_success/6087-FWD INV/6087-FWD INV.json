@@ -1,5 +1,5 @@
 {
-  "job_id": 786,
+  "job_id": 12345,
   "is_invoice": true,
   "source_file": "6087-FWD INV.pdf",
   "shipment_type": "export",
@@ -11,28 +11,49 @@
   "extraction_method": "2d_layout_canvas",
   "ocr_time_seconds": 0.0,
   "scan_quality": {
-    "skew_deg": 0.0,
+    "skew_deg": null,
     "skew_ok": true,
     "clipped_edges": [],
     "clipped": false,
     "valid": true,
     "reasons": [],
-    "n_lines_used": 259
+    "n_lines_used": 0,
+    "page_count": 1,
+    "checked_pages": [],
+    "bad_pages": []
   },
-  "invoice_doc_type": "invoice",
+  "invoice_doc_type": "tax invoice",
+  "invoice_check": {
+    "contains_invoice": true,
+    "readable": true,
+    "invoice_pages": [
+      1
+    ],
+    "page_types": {
+      "1": "invoice"
+    },
+    "document_types": [
+      "commercial",
+      "no_commercial_value"
+    ],
+    "reason": "Page 1 contains a tax/export invoice with an invoice number and detailed goods; qualifies as an invoice.",
+    "model": "gpt-5-nano",
+    "error": null
+  },
+  "item_pages": null,
   "model": "gpt-4o-mini",
   "complexity": "complex",
   "models_used": [
     "gpt-4o-mini"
   ],
-  "extraction_time_seconds": 30.57,
+  "extraction_time_seconds": 39.46,
   "token_usage": {
-    "input_tokens": 13006,
-    "cached_input_tokens": 3072,
-    "output_tokens": 1482,
-    "total_tokens": 17560,
-    "cost_usd": 0.003071,
-    "cost_inr": 0.2958
+    "input_tokens": 19929,
+    "cached_input_tokens": 0,
+    "output_tokens": 2021,
+    "total_tokens": 21950,
+    "cost_usd": 0.003942,
+    "cost_inr": 0.3798
   },
   "header": {
     "invoice_number": "6087-FWD",
@@ -62,8 +83,8 @@
     "ad_code": "",
     "iec_number": "",
     "total_packages": 86,
-    "gross_weight": "1168 KGS",
-    "net_weight": "1082 KGS"
+    "gross_weight": "1168",
+    "net_weight": "1082"
   },
   "sheets": {
     "ITEM": [
@@ -76,13 +97,17 @@
         "PER": "",
         "Item_Qty": 300.0,
         "Item_Unit_Price": 19.6,
-        "Itm_Source_Cntry": "Cow",
+        "Itm_Source_Cntry": "IN",
         "Itm_Transit_Cntry": "",
         "ItmIGSTstatus": "",
         "Qty Tariff": 300.0,
+        "part_numbers": [
+          "2604-610"
+        ],
         "part_number": "2604-610",
         "model_or_type": "Officer 1 New U",
-        "order_number": "2604-610"
+        "order_number": "Ct No:35.115-15.04.26",
+        "line_total": 5880.0
       },
       {
         "Item_Ser_No": 2,
@@ -93,13 +118,17 @@
         "PER": "",
         "Item_Qty": 500.0,
         "Item_Unit_Price": 19.25,
-        "Itm_Source_Cntry": "Cow",
+        "Itm_Source_Cntry": "IN",
         "Itm_Transit_Cntry": "",
         "ItmIGSTstatus": "",
         "Qty Tariff": 500.0,
+        "part_numbers": [
+          "2604-611"
+        ],
         "part_number": "2604-611",
         "model_or_type": "Officer 2 New U",
-        "order_number": "2604-611"
+        "order_number": "Ct No:35.115-15.04.26",
+        "line_total": 9625.0
       },
       {
         "Item_Ser_No": 3,
@@ -110,13 +139,17 @@
         "PER": "",
         "Item_Qty": 200.0,
         "Item_Unit_Price": 25.97,
-        "Itm_Source_Cntry": "Cow",
+        "Itm_Source_Cntry": "IN",
         "Itm_Transit_Cntry": "",
         "ItmIGSTstatus": "",
         "Qty Tariff": 200.0,
+        "part_numbers": [
+          "2606-600"
+        ],
         "part_number": "2606-600",
         "model_or_type": "FA 780 Carbon",
-        "order_number": "2606-600"
+        "order_number": "Ct No:35.115-15.04.26",
+        "line_total": 5194.0
       },
       {
         "Item_Ser_No": 4,
@@ -127,13 +160,17 @@
         "PER": "",
         "Item_Qty": 160.0,
         "Item_Unit_Price": 23.8,
-        "Itm_Source_Cntry": "Synthetic(MF)",
+        "Itm_Source_Cntry": "IN",
         "Itm_Transit_Cntry": "",
         "ItmIGSTstatus": "",
         "Qty Tariff": 160.0,
+        "part_numbers": [
+          "2604-601"
+        ],
         "part_number": "2604-601",
         "model_or_type": "Toe-Lasted-XB",
-        "order_number": "2604-601"
+        "order_number": "Ct No:35.115-15.04.26",
+        "line_total": 3808.0
       },
       {
         "Item_Ser_No": 5,
@@ -144,13 +181,17 @@
         "PER": "",
         "Item_Qty": 400.0,
         "Item_Unit_Price": 21.8,
-        "Itm_Source_Cntry": "Synthetic(MF)",
+        "Itm_Source_Cntry": "IN",
         "Itm_Transit_Cntry": "",
         "ItmIGSTstatus": "",
         "Qty Tariff": 400.0,
+        "part_numbers": [
+          "2604-602"
+        ],
         "part_number": "2604-602",
         "model_or_type": "Toe-Lasted-NB",
-        "order_number": "2604-602"
+        "order_number": "Ct No:35.115-15.04.26",
+        "line_total": 8720.0
       },
       {
         "Item_Ser_No": 6,
@@ -161,13 +202,17 @@
         "PER": "",
         "Item_Qty": 140.0,
         "Item_Unit_Price": 22.8,
-        "Itm_Source_Cntry": "Synthetic(MF)",
+        "Itm_Source_Cntry": "IN",
         "Itm_Transit_Cntry": "",
         "ItmIGSTstatus": "",
         "Qty Tariff": 140.0,
+        "part_numbers": [
+          "2604-603"
+        ],
         "part_number": "2604-603",
         "model_or_type": "Toe-Lasted-NB",
-        "order_number": "2604-603"
+        "order_number": "Ct No:35.115-15.04.26",
+        "line_total": 3192.0
       },
       {
         "Item_Ser_No": 7,
@@ -178,19 +223,23 @@
         "PER": "",
         "Item_Qty": 2250.0,
         "Item_Unit_Price": 2.65,
-        "Itm_Source_Cntry": "Buff",
+        "Itm_Source_Cntry": "IN",
         "Itm_Transit_Cntry": "",
         "ItmIGSTstatus": "",
         "Qty Tariff": 2250.0,
+        "part_numbers": [
+          "35.149"
+        ],
         "part_number": "35.149",
         "model_or_type": "NF Vitality 2016",
-        "order_number": "35.149"
+        "order_number": "Ct No:35.149-19.05.26",
+        "line_total": 5962.5
       },
       {
         "Item_Ser_No": 8,
         "Item_RITC": "58079090",
         "Item_Desc": "Garant Taffeta Label",
-        "Item_Unit1": "PAIRS",
+        "Item_Unit1": "",
         "Item_Unit2": "",
         "PER": "",
         "Item_Qty": 434.0,
@@ -199,97 +248,32 @@
         "Itm_Transit_Cntry": "",
         "ItmIGSTstatus": "",
         "Qty Tariff": 434.0,
+        "part_numbers": [
+          "05.05.26"
+        ],
         "part_number": "05.05.26",
         "model_or_type": "",
-        "order_number": "05.05.26"
+        "order_number": "",
+        "line_total": 26.04
       }
     ],
     "DRAWBACK": []
   },
-  "warnings": [],
+  "warnings": [
+    "[line_items][row 1] part_numbers: dropped ['64061020'] (the row's HSN code, not a part number).",
+    "[line_items][row 2] part_numbers: dropped ['64061020'] (the row's HSN code, not a part number).",
+    "[line_items][row 3] part_numbers: dropped ['64061020'] (the row's HSN code, not a part number).",
+    "[line_items][row 4] part_numbers: dropped ['64061090'] (the row's HSN code, not a part number).",
+    "[line_items][row 5] part_numbers: dropped ['64061090'] (the row's HSN code, not a part number).",
+    "[line_items][row 6] part_numbers: dropped ['64061090'] (the row's HSN code, not a part number).",
+    "[line_items][row 7] part_numbers: dropped ['64061010'] (the row's HSN code, not a part number).",
+    "[line_items][row 8] part_numbers: dropped ['58079090'] (the row's HSN code, not a part number)."
+  ],
   "validation": {
     "valid": true,
     "status": "VALID",
     "errors": [],
-    "warnings": [
-      {
-        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
-        "status": "WARNING",
-        "message": "Item 1: country of origin 'COW' differs from header country_of_origin 'IN'.",
-        "item": 1,
-        "field": "Itm_Source_Cntry",
-        "expected": "IN",
-        "actual": "COW",
-        "difference": null,
-        "retryable": false
-      },
-      {
-        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
-        "status": "WARNING",
-        "message": "Item 2: country of origin 'COW' differs from header country_of_origin 'IN'.",
-        "item": 2,
-        "field": "Itm_Source_Cntry",
-        "expected": "IN",
-        "actual": "COW",
-        "difference": null,
-        "retryable": false
-      },
-      {
-        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
-        "status": "WARNING",
-        "message": "Item 3: country of origin 'COW' differs from header country_of_origin 'IN'.",
-        "item": 3,
-        "field": "Itm_Source_Cntry",
-        "expected": "IN",
-        "actual": "COW",
-        "difference": null,
-        "retryable": false
-      },
-      {
-        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
-        "status": "WARNING",
-        "message": "Item 4: country of origin 'SYNTHETIC(MF)' differs from header country_of_origin 'IN'.",
-        "item": 4,
-        "field": "Itm_Source_Cntry",
-        "expected": "IN",
-        "actual": "SYNTHETIC(MF)",
-        "difference": null,
-        "retryable": false
-      },
-      {
-        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
-        "status": "WARNING",
-        "message": "Item 5: country of origin 'SYNTHETIC(MF)' differs from header country_of_origin 'IN'.",
-        "item": 5,
-        "field": "Itm_Source_Cntry",
-        "expected": "IN",
-        "actual": "SYNTHETIC(MF)",
-        "difference": null,
-        "retryable": false
-      },
-      {
-        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
-        "status": "WARNING",
-        "message": "Item 6: country of origin 'SYNTHETIC(MF)' differs from header country_of_origin 'IN'.",
-        "item": 6,
-        "field": "Itm_Source_Cntry",
-        "expected": "IN",
-        "actual": "SYNTHETIC(MF)",
-        "difference": null,
-        "retryable": false
-      },
-      {
-        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
-        "status": "WARNING",
-        "message": "Item 7: country of origin 'BUFF' differs from header country_of_origin 'IN'.",
-        "item": 7,
-        "field": "Itm_Source_Cntry",
-        "expected": "IN",
-        "actual": "BUFF",
-        "difference": null,
-        "retryable": false
-      }
-    ]
+    "warnings": []
   },
   "attempts": 1,
   "extraction_status": "validated"

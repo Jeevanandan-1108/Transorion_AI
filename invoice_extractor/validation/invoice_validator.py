@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from invoice_extractor.schema.template_item_fields import is_export_template, item_fields_for_template
+from invoice_extractor.charges import charge_candidates, reconcile
 from invoice_extractor.part_numbers import PART_VALUE_RE, all_part_numbers
 from invoice_extractor.validation.validate import _GSTIN_RE, _is_valid_ad_code
 
@@ -20,7 +21,6 @@ RETRYABLE_RULES = {
     "PART_NUMBER_SOURCE_MATCH",
     "PART_NUMBERS_REQUIRED",
     "ORDER_NUMBER_SOURCE_MATCH",
-    "MODEL_SOURCE_MATCH",
     "COUNTRY_OF_ORIGIN_CONSISTENCY",
     "FORMAT_TYPE",
     "MULTI_INVOICE_TOTAL_SPLIT",
@@ -71,6 +71,17 @@ class ValidationResult:
     def retryable_errors(self) -> list[ValidationCheck]:
         return [c for c in self.errors if c.retryable]
 
+    @property
+    def reconciliation_notes(self) -> list[str]:
+        """Why a passing totals check passed when the line items alone do not add
+        up to the printed total (freight, tax, discount ... printed between them).
+        A PASS leaves nothing in to_dict(), so without this the output cannot
+        tell a total that matched from one that was bridged by charges."""
+        return [
+            f"[totals] {c.message}" for c in self.checks
+            if c.rule == "HEADER_LINE_TOTAL" and c.status == "PASS" and c.message
+        ]
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "valid": self.valid,
@@ -106,7 +117,7 @@ _ITEM_FIELDS: dict[str, dict[str, str | None]] = {
     },
 }
 
-_COMMON_ITEM_FIELDS = ("part_numbers", "model_or_type", "order_number")
+_COMMON_ITEM_FIELDS = ("part_numbers", "order_number")
 
 _REQUIRED_ITEM_CONCEPTS = ("ser_no", "description", "quantity", "unit_price")
 
@@ -596,10 +607,6 @@ _PART_NO_PATTERNS = [
     re.compile(r'P\s*/\s*N\.?\s*[:\-]?\s*([A-Za-z0-9\-\./]{3,})', re.IGNORECASE),
     re.compile(r'Part\s*No\.?\s*[:\-]\s*([A-Za-z0-9\-\./]{3,})', re.IGNORECASE),
 ]
-_MODEL_PATTERNS = [
-    re.compile(r'Model(?:\s*(?:No\.?|Number))?\s*[:\-]\s*([A-Za-z0-9\-\./]{2,})', re.IGNORECASE),
-    re.compile(r'\bType\s*[:\-]\s*([A-Za-z0-9\-\./]{2,})', re.IGNORECASE),
-]
 _ORDER_NO_PATTERNS = [
     re.compile(r'P\s*/\s*O\.?\s*[:\-]?\s*([A-Za-z0-9\-]{3,})', re.IGNORECASE),
     re.compile(r"(?:Purchase\s*)?Order\s*No\.?\s*[:\-]\s*([A-Za-z0-9\-]{3,})", re.IGNORECASE),
@@ -707,33 +714,6 @@ def validate_source_consistency(
                 message=(
                     f"Item {idx}: description says part number '{part_no_in_text}', "
                     f"but none of the extracted part numbers {candidates} matches it."
-                ),
-            ))
-
-        model_in_text = _find_labeled_value(_MODEL_PATTERNS, description)
-        extracted_model = _normalize_token(item.get("model_or_type"))
-        if model_in_text is None:
-            checks.append(ValidationCheck(
-                rule="MODEL_SOURCE_MATCH", status="NOT_CHECKED", item=idx,
-                message=f"Item {idx}: no 'Model:'/'Type:' label found in the description to check against.",
-            ))
-        elif _normalize_token(model_in_text) == extracted_model:
-            checks.append(ValidationCheck(
-                rule="MODEL_SOURCE_MATCH", status="PASS", item=idx, field="model_or_type",
-            ))
-        elif not extracted_model:
-            checks.append(ValidationCheck(
-                rule="MODEL_SOURCE_MATCH", status="WARNING", item=idx, field="model_or_type",
-                expected=model_in_text, actual="",
-                message=f"Item {idx}: description names model '{model_in_text}' but model_or_type was left empty.",
-            ))
-        else:
-            checks.append(ValidationCheck(
-                rule="MODEL_SOURCE_MATCH", status="ERROR", item=idx, field="model_or_type",
-                expected=model_in_text, actual=item.get("model_or_type"), retryable=True,
-                message=(
-                    f"Item {idx}: description says model '{model_in_text}', "
-                    f"but extracted model_or_type is '{item.get('model_or_type')}'."
                 ),
             ))
 
@@ -970,7 +950,7 @@ _HEADER_RULES = {"HEADER_LINE_TOTAL", "MULTI_INVOICE_TOTAL_SPLIT"}
 _ITEM_RULES = {
     "QTY_X_UNIT_PRICE", "TAX_RECONCILIATION", "PART_NUMBER_SOURCE_MATCH",
     "PART_NUMBERS_REQUIRED",
-    "MODEL_SOURCE_MATCH", "ORDER_NUMBER_SOURCE_MATCH", "QTY_VS_TARIFF_QTY",
+    "ORDER_NUMBER_SOURCE_MATCH", "QTY_VS_TARIFF_QTY",
     "UNIT_VS_TARIFF_UNIT", "LINE_ITEMS_INCOMPLETE", "HSN_FORMAT",
 }
 

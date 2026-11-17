@@ -497,3 +497,19 @@ def test_scan_quality_pages_are_matched_by_pdf_page_number(pipeline, monkeypatch
     got, calls = pipeline(InvoiceCheck(contains_invoice=True, page_types={1: "packing_list", 2: "invoice"}))
     assert calls["extract"] == 0 and got["validation"]["status"] == "REJECTED"
     assert any("invoice page(s) 3 tilted or cut off" in w for w in got["warnings"])
+
+
+def test_a_pdf_whose_invoice_numbers_cannot_be_told_apart_is_rejected(pipeline, monkeypatch):
+    async def rejecting(*a, **k):
+        return {"invoices": [], "warnings": [], "validation": {"valid": False, "status": "INVALID", "errors": []},
+                "attempts": 2, "extraction_status": "validation_failed",
+                "token_usage": {**api._ZERO_USAGE, "total_tokens": 100, "cost_inr": 1.0},
+                "models_used": ["gpt-4o-mini", "gpt-4o-mini"], "complexity": "complex",
+                "rejection": "the document lists 2 invoice numbers (A, B) but only 1 priced line item(s)"}
+
+    monkeypatch.setattr(api, "extract_and_validate_orchestrated", rejecting)
+    got, calls = pipeline(InvoiceCheck(contains_invoice=True))
+    assert got["validation"]["status"] == "REJECTED" and got["extraction_status"] == "failed"
+    assert got["header"] == {} and got["sheets"] == {} and "invoices" not in got
+    assert got["attempts"] == 2 and got["token_usage"]["cost_inr"] == 1.0
+    assert any(w.startswith("multiple invoices: the document lists 2 invoice numbers") for w in got["warnings"])

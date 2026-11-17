@@ -281,3 +281,48 @@ def test_line_items_and_long_tail_chunks_run_at_the_same_time_on_attempt_1(monke
     monkeypatch.setattr(orch, "validate_invoice", lambda *a: _valid_result())
     asyncio.run(orch.extract_and_validate_orchestrated("text", _SCHEMA, _SHIPMENT_TYPE, max_retries=0))
     assert running["peak"] == 2
+
+
+def test_a_total_bridged_by_printed_charges_is_explained_in_the_result_warnings(monkeypatch):
+    bridged = ValidationResult(valid=True, status="VALID", checks=[
+        ValidationCheck(rule="HEADER_LINE_TOTAL", status="PASS", field="invoice_total",
+                        message="invoice_total 110 reconciles with the line total 100 after the "
+                                "adjustment(s) printed on the invoice: ADD AIR FREIGHT (+10.00)."),
+    ])
+    result, *_ = _run_orchestrated(
+        monkeypatch,
+        validations=[bridged],
+        chunk_sheets_by_call=[{"ITEM": [{"LONGTAIL_COL": "x"}]}],
+        items_by_call=[[{"item_ser_no": "1", "product_description": "WIDGET"}]],
+    )
+    assert [w for w in result["warnings"] if w.startswith("[totals]")] == [
+        "[totals] invoice_total 110 reconciles with the line total 100 after the "
+        "adjustment(s) printed on the invoice: ADD AIR FREIGHT (+10.00)."
+    ]
+    assert result["validation"]["valid"] is True
+
+
+def test_two_invoice_numbers_with_one_priced_item_are_flagged_rejected(monkeypatch):
+    async def fake_header(*a, **k):
+        return {"invoice_number": "INV-1 / INV-2", "invoice_total": 100.0}, _header_usage()
+
+    async def fake_items(*a, **k):
+        return [
+            {"item_ser_no": "1", "product_description": "WIDGET", "quantity": 1, "unit_price": 100.0,
+             "line_total": 100.0, "invoice_ref": "INV-1"},
+            {"product_description": "Discovery", "quantity": 0, "invoice_ref": "INV-2"},
+        ], _header_usage()
+
+    async def fake_chunks(*a, **k):
+        return {}, _header_usage()
+
+    monkeypatch.setattr(orch, "extract_invoice_header", fake_header)
+    monkeypatch.setattr(orch, "extract_line_items", fake_items)
+    monkeypatch.setattr(orch, "extract_all_chunks", fake_chunks)
+    monkeypatch.setattr(orch, "validate_invoice", lambda *a, **k: _valid_result())
+
+    result = asyncio.run(orch.extract_and_validate_orchestrated(
+        "dummy invoice text", _SCHEMA, _SHIPMENT_TYPE, max_retries=1,
+    ))
+
+    assert "2 invoice numbers (INV-1, INV-2)" in result["rejection"]
