@@ -227,24 +227,7 @@ def _clean_generic_item(
     )
     part_no = part_nos[0] if part_nos else ""
 
-    model_type = str(
-        item_vals.get("model_or_type")
-        or item_vals.get("type")
-        or item_vals.get("model")
-        or item_vals.get("type_no")
-        or item_vals.get("model_no")
-        or ""
-    ).strip()
-
     raw_desc = str(item_vals.get("product_description", "")).strip()
-    if len(model_type) > 40:
-        model_type = ""
-    elif model_type.lower() == raw_desc.lower() or (len(raw_desc) > 8 and model_type.lower() in raw_desc.lower()):
-        model_type = ""
-
-    ohms_val = item_vals.get("ohms") or item_vals.get("rating") or item_vals.get("spec")
-    if ohms_val and str(ohms_val) not in str(model_type):
-        model_type = f"{model_type} ({ohms_val} OHMS)" if model_type else f"{ohms_val} OHMS"
 
     extracted_sno = item_vals.get("item_ser_no")
     actual_sno = extracted_sno if extracted_sno not in (None, "") else ser_no
@@ -254,7 +237,6 @@ def _clean_generic_item(
         "product_description": raw_desc,
         "part_number": part_no,
         "part_numbers": part_nos,
-        "model_or_type": model_type,
         "order_number": str(item_vals.get("order_number") or "").strip(),
         "hsn_code": item_vals.get("hsn_code", ""),
         "quantity": qty if qty is not None else "",
@@ -281,13 +263,11 @@ def _map_export_item(item: dict[str, Any], header: dict[str, Any]) -> dict[str, 
     # populated here -- everything else on that sheet (scheme code,
     # reward/cess/AR4 flags, manufacturer details, state/district code, ...)
     # comes from a master-data lookup downstream and is intentionally left
-    # out of this invoice-extraction pipeline. Item_Desc is the one explicit
-    # exception -- kept from the invoice text despite its own "from master
-    # data" annotation (see schema.py's _FORCE_INCLUDE_DESPITE_MASTER_DATA).
+    # out of this invoice-extraction pipeline -- the item description
+    # (Item_Desc) included.
     mapped = {
         "Item_Ser_No": item["item_ser_no"],
         "Item_RITC": item["hsn_code"],
-        "Item_Desc": item["product_description"],
         "Item_Unit1": item["unit_of_measurement"],
         "Item_Qty": item["quantity"],
         "Item_Unit_Price": item["unit_price"],
@@ -312,13 +292,11 @@ def _map_import_item(item: dict[str, Any], header: dict[str, Any]) -> dict[str, 
     # "from invoice" (see Templates_focus/IMP TEMPLET.xls's BOE sheet) are
     # populated here -- scheme code, end-use, notification fields, etc. come
     # from a master-data lookup downstream and are intentionally left out of
-    # this invoice-extraction pipeline. Item_Desc1 is the one explicit
-    # exception -- kept from the invoice text despite its own "from master
-    # data" annotation (see schema.py's _FORCE_INCLUDE_DESPITE_MASTER_DATA).
+    # this invoice-extraction pipeline -- the item description (Item_Desc1)
+    # included.
     mapped = {
         "SL_No": item["item_ser_no"],
         "Item_RITC": item["hsn_code"],
-        "Item_Desc1": item["product_description"],
         # A row with no country of its own falls back to the invoice's, as
         # Itm_Source_Cntry does for export.
         "Item_Country_Org": item["country_of_origin"] or _hdr("country_of_origin"),
@@ -359,24 +337,7 @@ _DEFAULT_MAPPER = _map_generic_item
 
 _CONTAINER_PATTERN = re.compile(r'^[A-Z]{3}[UJZ]\d{6,7}$')
 
-_HSN_DESC_TAIL = re.compile(r'\s+\d{4,8}[A-Z]\s+[A-Z].*$', re.IGNORECASE)
-
 _NA_LIKE = ("NA", "N/A", "-", "NIL", "NONE", "")
-
-
-def _trim_hsn_desc_tail(row: dict[str, Any], desc_field: str, sheet_name: str, warnings: list[str], row_idx: int) -> None:
-    desc = row.get(desc_field)
-    if desc is None:
-        return
-    desc_str = str(desc)
-    match = _HSN_DESC_TAIL.search(desc_str)
-    if match:
-        clean = desc_str[:match.start()].strip()
-        if clean:
-            row[desc_field] = clean
-            warnings.append(
-                f"[{sheet_name}][row {row_idx}] trimmed HSN tariff description from {desc_field}"
-            )
 
 
 def _apply_export_domain_rules(row: dict[str, Any], warnings: list[str], row_idx: int) -> None:
@@ -393,8 +354,6 @@ def _apply_export_domain_rules(row: dict[str, Any], warnings: list[str], row_idx
             row["ItmHawb"] = ""
         elif hawb_str in _NA_LIKE:
             row["ItmHawb"] = ""
-
-    _trim_hsn_desc_tail(row, "Item_Desc", sheet_name, warnings, row_idx)
 
     fta = row.get("FTA Code")
     if fta:
@@ -447,8 +406,6 @@ def _apply_export_domain_rules(row: dict[str, Any], warnings: list[str], row_idx
 
 def _apply_import_domain_rules(row: dict[str, Any], warnings: list[str], row_idx: int) -> None:
     sheet_name = "BOE"
-
-    _trim_hsn_desc_tail(row, "Item_Desc1", sheet_name, warnings, row_idx)
 
     for field in ("Item_Country_Org", "COO Country", "Transit Country"):
         val = row.get(field)
@@ -695,7 +652,6 @@ def validate_and_coerce(
                 # 40a27c1) for callers that still read a single string field:
                 # the one best/primary part number, same as before 40a27c1.
                 validated["part_number"] = generic["part_number"]
-                validated["model_or_type"] = generic["model_or_type"]
                 validated["order_number"] = generic["order_number"]
                 # The focus EXP/IMP templates have no per-line amount column
                 # (c99366b), but invoice_validator still needs each line's

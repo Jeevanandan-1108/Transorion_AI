@@ -29,14 +29,14 @@ def test_currency_string_coercion():
 def test_map_export_item_basic_fields():
     item = {
         "item_ser_no": 1, "product_description": "ROTOR SHAFT", "part_number": "",
-        "model_or_type": "", "order_number": "", "hsn_code": "84831099",
+        "order_number": "", "hsn_code": "84831099",
         "quantity": 10, "unit_of_measurement": "PCS", "unit_price": 5.0,
         "line_total": 50.0, "end_use_code": "", "fta_code": "",
         "country_of_origin": "", "igst_amount": "", "igst_rate": "", "packages": "",
     }
     mapped = _map_export_item(item, {})
     assert mapped["Item_RITC"] == "84831099"
-    assert mapped["Item_Desc"] == "ROTOR SHAFT"
+    assert "Item_Desc" not in mapped
     assert (mapped["Item_Qty"], mapped["Item_Unit1"], mapped["Item_Unit_Price"]) == (10, "PCS", 5.0)
     # The line amount is no longer an ITEM column; validate_and_coerce carries
     # it as line_total instead (see the zero-line-total test below).
@@ -45,7 +45,7 @@ def test_map_export_item_basic_fields():
 def test_map_export_item_extra_template_fields_fill_in_a_blank_mapped_column():
     item = {
         "item_ser_no": 1, "product_description": "ROTOR SHAFT", "part_number": "",
-        "model_or_type": "", "order_number": "", "hsn_code": "84831099",
+        "order_number": "", "hsn_code": "84831099",
         "quantity": 10, "unit_of_measurement": "PCS", "unit_price": 5.0,
         "line_total": 50.0, "end_use_code": "", "fta_code": "",
         "country_of_origin": "", "igst_amount": "", "igst_rate": "", "packages": "",
@@ -59,7 +59,7 @@ def test_map_export_item_extra_template_fields_fill_in_a_blank_mapped_column():
 def test_map_export_item_extra_template_fields_never_override_a_real_mapped_value():
     item = {
         "item_ser_no": 1, "product_description": "ROTOR SHAFT", "part_number": "",
-        "model_or_type": "", "order_number": "", "hsn_code": "84831099",
+        "order_number": "", "hsn_code": "84831099",
         "quantity": 10, "unit_of_measurement": "PCS", "unit_price": 5.0,
         "line_total": 50.0, "end_use_code": "", "fta_code": "",
         "country_of_origin": "", "igst_amount": "", "igst_rate": "", "packages": "",
@@ -77,7 +77,7 @@ def test_map_export_item_no_longer_fills_the_package_count():
     for item_packages, header in ((108, {"total_packages": 612}), ("", {"total_packages": 6})):
         item = {
             "item_ser_no": 1, "product_description": "ROTOR SHAFT", "part_number": "",
-            "model_or_type": "", "order_number": "", "hsn_code": "84831099",
+            "order_number": "", "hsn_code": "84831099",
             "quantity": 10, "unit_of_measurement": "PCS", "unit_price": 5.0,
             "line_total": 50.0, "end_use_code": "", "fta_code": "",
             "country_of_origin": "", "igst_amount": "", "igst_rate": "", "packages": item_packages,
@@ -90,7 +90,7 @@ def test_map_export_item_no_longer_fills_the_package_count():
 def test_map_export_item_fills_igst_status_from_the_header():
     item = {
         "item_ser_no": 1, "product_description": "ROTOR SHAFT", "part_number": "",
-        "model_or_type": "", "order_number": "", "hsn_code": "84831099",
+        "order_number": "", "hsn_code": "84831099",
         "quantity": 10, "unit_of_measurement": "PCS", "unit_price": 5.0,
         "line_total": 50.0, "end_use_code": "", "fta_code": "",
         "country_of_origin": "", "igst_amount": "", "igst_rate": "", "packages": "",
@@ -133,13 +133,13 @@ def test_clean_generic_item_defaults_missing_packages_to_empty_string():
 def test_map_import_item_basic_fields():
     item = {
         "item_ser_no": 1, "product_description": "VALVE", "part_number": "",
-        "model_or_type": "X200", "order_number": "", "hsn_code": "84819000",
+        "order_number": "", "hsn_code": "84819000",
         "quantity": 5, "unit_of_measurement": "NOS", "unit_price": 20.0,
         "line_total": 100.0, "end_use_code": "", "fta_code": "",
         "country_of_origin": "DE", "igst_amount": "", "igst_rate": "", "packages": "",
     }
     mapped = _map_import_item(item, {})
-    assert mapped["Item_Desc1"] == "VALVE"
+    assert "Item_Desc1" not in mapped
     assert mapped["Item_Country_Org"] == "DE"
     # Model is annotated "from master data" in the focus IMP template (c99366b),
     # so it is no longer filled from the invoice.
@@ -151,7 +151,7 @@ def test_map_import_item_basic_fields():
 def test_map_import_item_falls_back_to_the_header_country_of_origin():
     item = {
         "item_ser_no": 1, "product_description": "VALVE", "part_number": "",
-        "model_or_type": "", "order_number": "", "hsn_code": "84819000",
+        "order_number": "", "hsn_code": "84819000",
         "quantity": 5, "unit_of_measurement": "NOS", "unit_price": 20.0,
         "line_total": 100.0, "end_use_code": "", "fta_code": "",
         "country_of_origin": "", "igst_amount": "", "igst_rate": "", "packages": "",

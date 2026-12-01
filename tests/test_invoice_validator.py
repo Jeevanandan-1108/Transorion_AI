@@ -29,7 +29,6 @@ def _export_result(item_overrides: dict | None = None, header_overrides: dict | 
         "Unit Tariff": "BOT",
         "part_number": "1904945",
         "order_number": "4500907422",
-        "model_or_type": "",
         "Itm_Source_Cntry": "IN",
         "State Code": "",
         "ItmTotpkg": "",
@@ -63,8 +62,7 @@ def _import_result(item_overrides: dict | None = None, header_overrides: dict | 
         "COO Country": "GERMANY",
         "part_number": "100-046567-001",
         "order_number": "IN66265187",
-        "model_or_type": "",
-    }
+        }
     if item_overrides:
         item.update(item_overrides)
     header = {
@@ -189,21 +187,6 @@ def test_import_tax_reconciliation_stays_not_checked():
     assert c.status == "NOT_CHECKED"
 
 
-def test_missing_optional_model_with_no_source_label_is_not_checked():
-    items = [{"Item_Desc": "PLAIN ITEM WITH NO MODEL LABEL", "model_or_type": "", "part_number": "", "order_number": ""}]
-    checks = validate_source_consistency(items, "export", invoice_text="")
-    c = _find(checks, "MODEL_SOURCE_MATCH", item=1)
-    assert c.status == "NOT_CHECKED"
-
-
-def test_model_named_in_description_but_field_empty_is_warning_not_error():
-    items = [{"Item_Desc": "PUMP UNIT Model Number: HP78h/HP89j", "model_or_type": "", "part_number": "", "order_number": ""}]
-    checks = validate_source_consistency(items, "export", invoice_text="")
-    c = _find(checks, "MODEL_SOURCE_MATCH", item=1)
-    assert c.status == "WARNING"
-    assert c.retryable is False
-
-
 def test_missing_required_field_errors():
     items = [{"Item_Ser_No": 1, "Item_Desc": "X", "Item_Qty": "", "Item_Unit1": "PCS", "Item_Unit_Price": 5}]
     checks = validate_required_fields(items, "export")
@@ -226,15 +209,15 @@ def test_missing_unit_is_not_flagged_or_retried():
 
 
 def test_part_number_matches_source_passes():
-    items = [{"Item_Desc1": "ITEM P/N: 100-046567-001", "part_number": "100-046567-001", "model_or_type": "", "order_number": ""}]
-    checks = validate_source_consistency(items, "import", invoice_text="")
+    items = [{"Product Desc": "ITEM P/N: 100-046567-001", "part_number": "100-046567-001", "order_number": ""}]
+    checks = validate_source_consistency(items, "Logysis import Template", invoice_text="")
     c = _find(checks, "PART_NUMBER_SOURCE_MATCH", item=1)
     assert c.status == "PASS"
 
 
 def test_part_number_mismatch_errors():
-    items = [{"Item_Desc1": "ITEM P/N: 100-046567-001", "part_number": "100-046567-002", "model_or_type": "", "order_number": ""}]
-    checks = validate_source_consistency(items, "import", invoice_text="")
+    items = [{"Product Desc": "ITEM P/N: 100-046567-001", "part_number": "100-046567-002", "order_number": ""}]
+    checks = validate_source_consistency(items, "Logysis import Template", invoice_text="")
     c = _find(checks, "PART_NUMBER_SOURCE_MATCH", item=1)
     assert c.status == "ERROR"
     assert c.retryable is True

@@ -13,7 +13,8 @@ def test_export_template_has_item_sheet():
     schema = load_template_schema(_TEMPLATES / "EXP_TEMPLET.xlsx")
     assert "ITEM" in schema
     assert "Item_Ser_No" in schema["ITEM"]["fields"]
-    assert "Item_Desc" in schema["ITEM"]["fields"]
+    # The item description is master data in every focus/SEZ template.
+    assert "Item_Desc" not in schema["ITEM"]["fields"]
 
 
 def test_import_template_has_boe_not_item():
@@ -37,7 +38,7 @@ def test_field_types_inferred():
     schema = load_template_schema(_TEMPLATES / "EXP_TEMPLET.xlsx")
     types = schema["ITEM"]["types"]
     assert types["Item_Qty"] == "number"
-    assert types["Item_Desc"] == "string"
+    assert types["Item_RITC"] == "string"
     # "Printed" is unannotated in the focus template, so it is no longer loaded;
     # PER is another forced-string ITEM column that still is.
     assert types["PER"] == "string"

@@ -1206,53 +1206,63 @@ def field_description_text(field: str, aliases: dict[str, list[str]], descriptio
 # `_filtered_sheet_specs` below) by checking whether ANY sheet in the file
 # has an annotation row -- never per-sheet, so a template can't accidentally
 # end up partly-filtered.
+# A cell of that annotation row states where the column's value comes from.
+# The templates phrase it many ways -- "FROM INVOICE", "from inv", "from
+# invoce", "asper invoice", "AS PER THE INV", "FROM MASTER FILE", "from
+# master data/Inv", "from mastr data / Inv", "master data", "DEFAULT", "It
+# defaults to blank" -- and every one of them marks the row as the
+# annotation row. Which columns it keeps is decided by _is_from_invoice.
 _ANNOTATION_CELL_RE = re.compile(
-    r"^(from\s+)?(invoice|inv|invoce|asper\s*invoice|form\s*invoice|master\s*data|mastr\s*data)$",
+    r"^(?:(?:from|form)\s+\S.*|as\s*per\b.*|invoice|inv|invoce|master\s*(?:data|file)\b.*"
+    r"|mastr\s*data\b.*|default|it\s+defaults?\b.*)$",
     re.IGNORECASE,
 )
 
 
-# Explicit exceptions to the annotation above: these columns are annotated
-# "from master data" in the focus templates, but the item description is
-# still wanted in the final output (populated from the invoice text itself)
-# rather than left out entirely.
-_FORCE_INCLUDE_DESPITE_MASTER_DATA: frozenset[str] = frozenset({"Item_Desc", "Item_Desc1"})
-
-# For a template whose own annotation row doesn't reliably match
-# _ANNOTATION_CELL_RE (e.g. phrased as "It defaults to N" / "AS PER THE INV"
-# instead of the clean "from invoice"/"from master data" the regex expects),
-# or that has no annotation row at all -- an explicit, hand-picked allow-list
-# of real column names to keep, used INSTEAD of the annotation-row filter.
-# Keyed by the template file's own stem (Path.stem), then sheet name.
-#
-# A template with an entry here declares its COMPLETE sheet scope, not just
-# one sheet's field list: every sheet in the workbook NOT named as a key
-# below is dropped entirely (no rows, no entry in the schema at all) --
-# deliberately stricter than the per-field filtering above, for templates
-# where only that one named sheet's data is ever wanted (e.g. the SEZ
-# templates below only care about their own ITEM/BOE sheet -- DRAWBACK,
-# License, STR, InfoType, etc. are never extracted or chunked for them).
-# A template with NO entry here (the normal case) is completely unaffected --
-# every sheet in its workbook is still kept, same as before this existed.
-_EXPLICIT_ITEM_FIELD_ALLOWLIST: dict[str, dict[str, frozenset[str]]] = {
-    "SEZ EXPORT": {
-        "ITEM": frozenset({
-            "Item_Ser_No", "Item_RITC", "Item_Desc", "Item_Unit1", "Item_Unit2",
-            "PER", "Item_Qty", "Item_Unit_Price", "Qty Tariff", "Unit Tariff",
-        }),
+# The columns to extract for the focus and SEZ templates, fixed in code so the
+# result never depends on which copy of the template file is on disk or how
+# its notes are phrased. Each list is the columns the client's mapping
+# templates (FOCUS EXPORT TEMPLATE, FOCUS IMPORT MASTER TEMPLATE, SEZ EXPORT /
+# SEZ IMPORT MAPPING TEMPLETE) mark "from invoice" -- "FROM INVOICE", "from
+# inv", "from invoce", "asper invoice", "AS PER THE INV" -- in template column
+# order. Everything marked master file / master data / default, or left
+# blank, is filled downstream and never extracted; so is every sheet not
+# named here. The item description: the focus templates mark it "FROM MASTER
+# FILE", so it is not an output column there (the core line-items call still
+# reads it internally, for part-number recovery and row matching); the SEZ
+# templates mark it "from master data / Inv" -- the invoice as the fallback
+# source -- so SEZ keeps it.
+# Keyed by template file stem (templates_config.TEMPLATE_PATH), then sheet.
+_FROM_INVOICE_COLUMNS: dict[str, dict[str, tuple[str, ...]]] = {
+    "EXP_TEMPLET": {    # shipment_type "export"
+        "ITEM": (
+            "Item_Ser_No", "Item_RITC", "Item_Unit1", "Item_Unit2", "PER", "Item_Qty",
+            "Item_Unit_Price", "Itm_Source_Cntry", "Itm_Transit_Cntry", "ItmIGSTstatus", "Qty Tariff",
+        ),
+        "DRAWBACK": ("Item_No", "Drawback Qty"),
     },
-    "SEZ IMPORT": {
-        "BOE": frozenset({
-            "SL_No", "Item_RITC", "Item_Desc1", "Item_Qty", "Item_Unit",
+    "IMP_TEMPLET": {    # shipment_type "import"; Item_RITC (HSN) kept though marked "FROM MASTER FILE"
+        "BOE": (
+            "SL_No", "Item_RITC", "Item_Country_Org", "Item_Qty", "Item_Unit", "Item_Unit_Price",
+            "Qty_Tariff", "Manufacturer",
+        ),
+    },
+    "SEZ EXPORT": {     # shipment_type "SEZ export Template"
+        "ITEM": (
+            "Item_Ser_No", "Item_RITC", "Item_Desc", "Item_Unit1", "Item_Unit2", "PER", "Item_Qty",
+            "Item_Unit_Price", "ItmIGSTstatus", "State Code", "District Code", "Qty Tariff", "Unit Tariff",
+        ),
+    },
+    "SEZ IMPORT": {     # shipment_type "SEZ import Template"
+        "BOE": (
+            "SL_No", "Item_RITC", "Item_Desc1", "Item_Country_Org", "Item_Qty", "Item_Unit",
             "Item_Unit_Price", "Qty_Tariff", "Unit_Tariff", "Manufacturer",
-        }),
+        ),
     },
 }
 
 
 def _is_from_invoice(annotation: Any, header: Any = None) -> bool:
-    if header is not None and str(header).strip() in _FORCE_INCLUDE_DESPITE_MASTER_DATA:
-        return True
     text = str(annotation).strip().lower() if annotation is not None else ""
     if not text:
         return False
@@ -1285,19 +1295,11 @@ def _filter_from_invoice_headers(header_row: list[Any], annotation_row: list[Any
 
 def _filtered_sheet_specs(
     per_sheet: dict[str, tuple[list[Any], list[Any] | None]],
-    explicit_allowlist: dict[str, frozenset[str]] | None = None,
 ) -> dict[str, list[Any]]:
     is_annotated_template = any(annotation is not None for _, annotation in per_sheet.values())
     result: dict[str, list[Any]] = {}
     for sheet_name, (header_row, annotation_row) in per_sheet.items():
-        if explicit_allowlist:
-            # This template declares its full sheet scope -- anything not
-            # named here is out of scope entirely, not just unfiltered.
-            allowed = explicit_allowlist.get(sheet_name)
-            if allowed is None:
-                continue
-            headers = [h for h in header_row if h is not None and str(h).strip() in allowed]
-        elif is_annotated_template:
+        if is_annotated_template:
             if annotation_row is None:
                 continue
             headers = _filter_from_invoice_headers(header_row, annotation_row)
@@ -1319,9 +1321,8 @@ def _load_xlsx_schema(path: Path) -> dict[str, dict[str, Any]]:
         data_rows = [[c.value for c in row] for row in ws.iter_rows(min_row=2)]
         per_sheet[sheet_name] = (header_row, _find_source_annotation_row(data_rows))
 
-    explicit = _EXPLICIT_ITEM_FIELD_ALLOWLIST.get(path.stem, {})
     schema: dict[str, dict[str, Any]] = {}
-    for sheet_name, headers in _filtered_sheet_specs(per_sheet, explicit).items():
+    for sheet_name, headers in _filtered_sheet_specs(per_sheet).items():
         schema[sheet_name] = _build_sheet_entry(headers, sheet_name=sheet_name)
     return schema
 
@@ -1338,9 +1339,8 @@ def _load_xls_schema(path: Path) -> dict[str, dict[str, Any]]:
         data_rows = [ws.row_values(r) for r in range(1, ws.nrows)]
         per_sheet[sheet_name] = (header_row, _find_source_annotation_row(data_rows))
 
-    explicit = _EXPLICIT_ITEM_FIELD_ALLOWLIST.get(path.stem, {})
     schema: dict[str, dict[str, Any]] = {}
-    for sheet_name, headers in _filtered_sheet_specs(per_sheet, explicit).items():
+    for sheet_name, headers in _filtered_sheet_specs(per_sheet).items():
         schema[sheet_name] = _build_sheet_entry(headers, sheet_name=sheet_name)
     return schema
 
@@ -1354,6 +1354,9 @@ def _load_csv_schema(path: Path) -> dict[str, dict[str, Any]]:
 
 def load_template_schema(xlsx_path: str | Path) -> dict[str, dict[str, Any]]:
     path = Path(xlsx_path)
+    fixed = _FROM_INVOICE_COLUMNS.get(path.stem)
+    if fixed:
+        return {sheet: _build_sheet_entry(list(cols), sheet_name=sheet) for sheet, cols in fixed.items()}
     suffix = path.suffix.lower()
     if suffix == ".csv":
         return _load_csv_schema(path)

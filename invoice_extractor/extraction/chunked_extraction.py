@@ -21,6 +21,7 @@ from invoice_extractor.schema.schema import field_description_text
 from invoice_extractor.schema.pydantic_models import (
     chunk_key as _chunk_key,
     generated_chunk_models as _generated_chunk_models,
+    static_row_model_for as _static_row_model_for,
     group_rows_model as _group_rows_model,
     row_model_for_chunk as _row_model_for_chunk,
     rows_model_for_chunk as _rows_model_for_chunk,
@@ -271,7 +272,7 @@ async def extract_chunk(
     if tables_text:
         user_content = "EXTRACTED TABLES:\n" + tables_text + "\n\n" + user_content
 
-    static_row_model = _generated_chunk_models(shipment_type).get((chunk.sheet, chunk.index))
+    static_row_model = _static_row_model_for(chunk, shipment_type)
     rows_model = _rows_model_for_chunk(chunk, row_model=static_row_model)
     label = f"{chunk.sheet} chunk {chunk.index}"
     print_llm_input_text(label, user_content)

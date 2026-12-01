@@ -22,7 +22,9 @@ from invoice_extractor.validation.invoice_validator import (
     validate_invoice, build_retry_feedback, build_header_failed_part, ValidationResult,
 )
 from invoice_extractor.schema.templates_config import ITEM_SHEET_NAME
-from invoice_extractor.extraction.multi_invoice import is_combined_document, split_header, split_items, combine_validations
+from invoice_extractor.extraction.multi_invoice import (
+    is_combined_document, split_header, split_items, combine_validations, multi_invoice_rejection,
+)
 
 logger = logging.getLogger("invoice_extractor")
 
@@ -222,7 +224,7 @@ async def extract_and_validate(
                 sub_validations.append(sub_validation)
                 invoices.append({
                     "header": sub_header, "sheets": sub_sheets,
-                    "warnings": header_notes + item_notes + sub_warnings,
+                    "warnings": header_notes + item_notes + sub_warnings + sub_validation.reconciliation_notes,
                     "validation": sub_validation.to_dict(),
                 })
             result = {"invoices": invoices}
@@ -236,6 +238,7 @@ async def extract_and_validate(
             warnings = header_notes + item_notes + warnings
             result = {"header": header, "sheets": sheets}
             validation = validate_invoice(result, invoice_text, shipment_type)
+            warnings = warnings + validation.reconciliation_notes
 
         validation_history.append({
             "attempt": attempt,
@@ -276,6 +279,7 @@ async def extract_and_validate(
         "header": result["header"], "sheets": result["sheets"],
     }
 
+    rejection = multi_invoice_rejection(shape, shipment_type)
     return {
         **shape,
         "warnings": warnings,
@@ -284,4 +288,5 @@ async def extract_and_validate(
         "validation_history": validation_history,
         "attempts": attempt,
         "extraction_status": "validated" if validation.valid else "validation_failed",
+        **({"rejection": rejection} if rejection else {}),
     }

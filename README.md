@@ -154,7 +154,7 @@ uvicorn api:app --reload --port 8000
   "header": {"invoice_number": "INV5", "supplier_name": "...", "...": "..."},
   "sheets": {
     "ITEM": [
-      {"Item_Ser_No": 1, "Item_Desc": "...", "Item_Qty": 2250, "Item_Unit_Price": 0.051, "...": "", "part_number": "...", "model_or_type": "...", "order_number": "..."}
+      {"Item_Ser_No": 1, "Item_Desc": "...", "Item_Qty": 2250, "Item_Unit_Price": 0.051, "...": "", "part_number": "...", "order_number": "..."}
     ],
     "DRAWBACK": [],
     "License": [],
@@ -168,8 +168,8 @@ uvicorn api:app --reload --port 8000
 (`ITEM` for export, `BOE` for import). Every row in the populated sheet
 carries **every** column the template defines, in template order --
 anything not actually found on the invoice is `""`. Two extra
-non-template convenience fields (`part_number`, `model_or_type`) plus
-`order_number` ride along on every row regardless of shipment type, since
+non-template convenience fields (`part_number` and
+`order_number`) ride along on every row regardless of shipment type, since
 
 ### Multiple invoices in one PDF
 
