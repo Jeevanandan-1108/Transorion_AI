@@ -1,0 +1,250 @@
+{
+  "is_invoice": true,
+  "source_file": "CS0306136995.pdf",
+  "shipment_type": "export",
+  "detection": {
+    "export_score": 7,
+    "import_score": 0,
+    "signal": "keyword"
+  },
+  "extraction_method": "2d_layout_canvas",
+  "ocr_time_seconds": 0.0,
+  "scan_quality": {
+    "skew_deg": null,
+    "skew_ok": true,
+    "clipped_edges": [],
+    "clipped": false,
+    "valid": true,
+    "reasons": [],
+    "n_lines_used": 0,
+    "page_count": 3,
+    "checked_pages": [],
+    "bad_pages": []
+  },
+  "invoice_doc_type": "commercial invoice",
+  "invoice_check": {
+    "contains_invoice": true,
+    "readable": true,
+    "invoice_pages": [
+      1,
+      2,
+      3
+    ],
+    "page_types": {
+      "1": "invoice",
+      "2": "invoice",
+      "3": "invoice"
+    },
+    "document_types": [
+      "commercial_invoice",
+      "tax_invoice",
+      "proforma_invoice",
+      "no_commercial_value"
+    ],
+    "reason": "Multiple pages are invoices with header 'EXPORT INVOICE' and line items.",
+    "model": "gpt-5-nano",
+    "error": null
+  },
+  "item_pages": null,
+  "model": "gpt-4o-mini",
+  "complexity": "complex",
+  "models_used": [
+    "gpt-4o-mini",
+    "gpt-4o-mini"
+  ],
+  "extraction_time_seconds": 60.97,
+  "token_usage": {
+    "input_tokens": 27500,
+    "cached_input_tokens": 9984,
+    "output_tokens": 1549,
+    "total_tokens": 39033,
+    "cost_usd": 0.005382,
+    "cost_inr": 0.5185
+  },
+  "header": {
+    "invoice_number": "CS0306136995",
+    "invoice_date": "2026-08-20",
+    "supplier_name": "COMMSCOPE INDIA PRIVATE LIMITED",
+    "supplier_address": "PLOT NO.N2, PHASE IV,VERNA, SALCETTE\nVERNA - 403722\nGOA\nINDIA",
+    "supplier_tax_id": "30AABCA8820A1ZI",
+    "buyer_name": "COMMSCOPE EMEA LTD",
+    "buyer_address": "ARSENAAL 2 2\n3905 NN VEENENDAAL-VEENENDAAL\nUTRECHT NETHERLANDS",
+    "consignee_name": "COMMSCOPE EMEA LTD",
+    "consignee_address": "ARSENAAL 2 2\n3905 NN VEENENDAAL-VEENENDAAL\nUTRECHT NETHERLANDS",
+    "currency": "USD",
+    "invoice_total": 876.81,
+    "net_realisable_amount": "",
+    "tax_amount": 157.83,
+    "tax_rate": "18%",
+    "payment_terms": "NET 60 DAYS",
+    "country_of_origin": "IN",
+    "country_of_destination": "NETHERLANDS",
+    "transit_country": "",
+    "port_of_loading": "MUMBAI AIRPORT",
+    "port_of_discharge": "Amsterdam Airport",
+    "export_type_status": "",
+    "reward_scheme_claim": "Y",
+    "state_code": "30",
+    "district_code": "552",
+    "ad_code": "",
+    "iec_number": "1797000683",
+    "total_packages": 1,
+    "gross_weight": "",
+    "net_weight": ""
+  },
+  "sheets": {
+    "ITEM": [
+      {
+        "Item_Ser_No": 20,
+        "Item_RITC": "90011000",
+        "Item_Desc": "ULL JUMPER LSZH,SM,1.5MM,UNIBOOT",
+        "Item_Unit1": "EA",
+        "Item_Unit2": "EA",
+        "PER": "5.94",
+        "Item_Qty": 80.0,
+        "Item_Unit_Price": 5.94,
+        "Itm_Source_Cntry": "INDIA",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "IGST   │   18 %",
+        "Qty Tariff": 80.0,
+        "part_numbers": [
+          "UFGLULUK2-JXM012",
+          "990580837"
+        ],
+        "part_number": "UFGLULUK2-JXM012",
+        "model_or_type": "",
+        "order_number": "990580837",
+        "line_total": 474.92
+      },
+      {
+        "Item_Ser_No": 30,
+        "Item_RITC": "90011000",
+        "Item_Desc": "ULL JUMPER LSZH,SM,1.5MM,UNIBOOT",
+        "Item_Unit1": "EA",
+        "Item_Unit2": "EA",
+        "PER": "6.35",
+        "Item_Qty": 30.0,
+        "Item_Unit_Price": 6.35,
+        "Itm_Source_Cntry": "INDIA",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "IGST   │   18 %",
+        "Qty Tariff": 30.0,
+        "part_numbers": [
+          "UFGLULUK2-JXM015",
+          "990580837"
+        ],
+        "part_number": "UFGLULUK2-JXM015",
+        "model_or_type": "",
+        "order_number": "990580837",
+        "line_total": 190.59
+      },
+      {
+        "Item_Ser_No": 40,
+        "Item_RITC": "90011000",
+        "Item_Desc": "ULL JUMPER LSZH,SM,1.5MM,UNIBOOT",
+        "Item_Unit1": "EA",
+        "Item_Unit2": "EA",
+        "PER": "7.04",
+        "Item_Qty": 30.0,
+        "Item_Unit_Price": 7.04,
+        "Itm_Source_Cntry": "INDIA",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 30.0,
+        "part_numbers": [
+          "UFGLULUK2-JXM020",
+          "990580837"
+        ],
+        "part_number": "UFGLULUK2-JXM020",
+        "model_or_type": "",
+        "order_number": "990580837",
+        "line_total": 211.3
+      }
+    ],
+    "DRAWBACK": []
+  },
+  "warnings": [
+    "[line_items][row 1] part_numbers: appended the order number '990580837' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 1] part_numbers: added ['990580837'] from the item table's part-number column(s).",
+    "[line_items][row 2] part_numbers: appended the order number '990580837' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 2] part_numbers: added ['990580837'] from the item table's part-number column(s).",
+    "[line_items][row 3] part_numbers: appended the order number '990580837' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 3] part_numbers: added ['990580837'] from the item table's part-number column(s)."
+  ],
+  "validation": {
+    "valid": false,
+    "status": "INVALID",
+    "errors": [
+      {
+        "rule": "QTY_X_UNIT_PRICE",
+        "status": "ERROR",
+        "message": "Item 1: Quantity (80.0) x Unit Price (5.94) = 475.20, but extracted line_total is 474.92 (difference 0.28).",
+        "item": 1,
+        "field": "line_total",
+        "expected": 475.2,
+        "actual": 474.92,
+        "difference": 0.28,
+        "retryable": true
+      },
+      {
+        "rule": "QTY_X_UNIT_PRICE",
+        "status": "ERROR",
+        "message": "Item 2: Quantity (30.0) x Unit Price (6.35) = 190.50, but extracted line_total is 190.59 (difference 0.09).",
+        "item": 2,
+        "field": "line_total",
+        "expected": 190.5,
+        "actual": 190.59,
+        "difference": 0.09,
+        "retryable": true
+      },
+      {
+        "rule": "QTY_X_UNIT_PRICE",
+        "status": "ERROR",
+        "message": "Item 3: Quantity (30.0) x Unit Price (7.04) = 211.20, but extracted line_total is 211.3 (difference 0.10).",
+        "item": 3,
+        "field": "line_total",
+        "expected": 211.2,
+        "actual": 211.3,
+        "difference": 0.1,
+        "retryable": true
+      }
+    ],
+    "warnings": [
+      {
+        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
+        "status": "WARNING",
+        "message": "Item 1: country of origin 'INDIA' differs from header country_of_origin 'IN'.",
+        "item": 1,
+        "field": "Itm_Source_Cntry",
+        "expected": "IN",
+        "actual": "INDIA",
+        "difference": null,
+        "retryable": false
+      },
+      {
+        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
+        "status": "WARNING",
+        "message": "Item 2: country of origin 'INDIA' differs from header country_of_origin 'IN'.",
+        "item": 2,
+        "field": "Itm_Source_Cntry",
+        "expected": "IN",
+        "actual": "INDIA",
+        "difference": null,
+        "retryable": false
+      },
+      {
+        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
+        "status": "WARNING",
+        "message": "Item 3: country of origin 'INDIA' differs from header country_of_origin 'IN'.",
+        "item": 3,
+        "field": "Itm_Source_Cntry",
+        "expected": "IN",
+        "actual": "INDIA",
+        "difference": null,
+        "retryable": false
+      }
+    ]
+  },
+  "attempts": 2,
+  "extraction_status": "validation_failed"
+}

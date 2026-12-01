@@ -31,6 +31,7 @@ from invoice_extractor.schema.templates_config import TEMPLATE_PATH, TYPE_ALIASE
 from invoice_extractor.schema.template_item_fields import template_direction
 from invoice_extractor.output_shape import apply_output_shape
 from invoice_extractor.pipeline_log import print_pdf_received, print_extraction_result
+from invoice_extractor import credit_tracker
 import re
 # Accepts an alias (e.g. "Focus export Template") in ?type=/shipment_type=
 # right alongside its canonical registered name ("export") -- _process_pdf
@@ -122,6 +123,41 @@ def _add_usage(base: dict | None, extra: dict | None) -> dict:
 async def _process_pdf(
     tmp_path: str, filename: str, model: str, requested_type: str | None, force_ocr: bool | None = None,
     max_retries: int = MAX_REEXTRACTION_ATTEMPTS, orchestrate: bool = True,
+) -> dict:
+    """Thin wrapper around `_process_pdf_impl` whose only job is recording
+    this call's OpenAI spend into credit_tracker's running ledger -- exactly
+    once per call, on every path (success, a REJECTED-but-returned result,
+    or a raised HTTPException), so the ledger reflects total spend
+    regardless of which gate the file was stopped at.
+
+    On success, the ledger gets the final result's own token_usage (which
+    already folds in every LLM call made along the way -- invoice-content
+    check, header, line items, chunks). On an exception, only the
+    page-labelling check's cost (if that ran) is recoverable via
+    `_usage_sink` -- a cost already spent mid-way through a FAILED
+    extraction call itself is not separately recorded, since that call
+    raises without exposing any partial usage to its caller.
+    """
+    usage_sink: list[dict | None] = []
+    try:
+        result = await _process_pdf_impl(
+            tmp_path, filename, model, requested_type, force_ocr=force_ocr,
+            max_retries=max_retries, orchestrate=orchestrate, _usage_sink=usage_sink,
+        )
+    except Exception:
+        cost_usd = sum((u or {}).get("cost_usd", 0) or 0 for u in usage_sink)
+        cost_inr = sum((u or {}).get("cost_inr", 0) or 0 for u in usage_sink)
+        credit_tracker.record_usage(cost_usd, cost_inr)
+        raise
+    usage = result.get("token_usage") or {}
+    credit_tracker.record_usage(usage.get("cost_usd"), usage.get("cost_inr"))
+    return result
+
+
+async def _process_pdf_impl(
+    tmp_path: str, filename: str, model: str, requested_type: str | None, force_ocr: bool | None = None,
+    max_retries: int = MAX_REEXTRACTION_ATTEMPTS, orchestrate: bool = True,
+    _usage_sink: list[dict | None] | None = None,
 ) -> dict:
     # An alias (e.g. "Focus export Template") resolves to its canonical
     # name ("export") here, before anything else sees it -- see
@@ -368,6 +404,8 @@ async def _process_pdf(
     else:
         detection = detect_shipment_type(text)
         if detection.shipment_type == "unknown":
+            if _usage_sink is not None:
+                _usage_sink.append(check_usage)
             raise HTTPException(
                 status_code=422,
                 detail=(
@@ -395,6 +433,8 @@ async def _process_pdf(
             )
     except Exception as e:
         logger.exception(f"LLM extraction failed for '{filename}'")
+        if _usage_sink is not None:
+            _usage_sink.append(check_usage)
         raise HTTPException(
             status_code=502,
             detail=f"LLM extraction failed for '{filename}': {e}",

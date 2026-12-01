@@ -1,0 +1,158 @@
+{
+  "is_invoice": true,
+  "source_file": "CS0306137295.pdf",
+  "shipment_type": "export",
+  "detection": {
+    "export_score": 7,
+    "import_score": 0,
+    "signal": "keyword"
+  },
+  "extraction_method": "2d_layout_canvas",
+  "ocr_time_seconds": 0.0,
+  "scan_quality": {
+    "skew_deg": null,
+    "skew_ok": true,
+    "clipped_edges": [],
+    "clipped": false,
+    "valid": true,
+    "reasons": [],
+    "n_lines_used": 0,
+    "page_count": 3,
+    "checked_pages": [],
+    "bad_pages": []
+  },
+  "invoice_doc_type": "commercial invoice",
+  "invoice_check": {
+    "contains_invoice": true,
+    "readable": true,
+    "invoice_pages": [
+      1,
+      2,
+      3
+    ],
+    "page_types": {
+      "1": "invoice",
+      "2": "invoice",
+      "3": "invoice"
+    },
+    "document_types": [
+      "invoice",
+      "invoice",
+      "invoice"
+    ],
+    "reason": "All three pages show export invoices with totals and charges.",
+    "model": "gpt-5-nano",
+    "error": null
+  },
+  "item_pages": null,
+  "model": "gpt-4o-mini",
+  "complexity": "complex",
+  "models_used": [
+    "gpt-4o-mini",
+    "gpt-4o-mini"
+  ],
+  "extraction_time_seconds": 40.69,
+  "token_usage": {
+    "input_tokens": 19344,
+    "cached_input_tokens": 16256,
+    "output_tokens": 818,
+    "total_tokens": 36418,
+    "cost_usd": 0.004215,
+    "cost_inr": 0.4061
+  },
+  "header": {
+    "invoice_number": "CS0306137295",
+    "invoice_date": "2026-08-26",
+    "supplier_name": "COMMSCOPE INDIA PRIVATE LIMITED",
+    "supplier_address": "PLOT NO.N2, PHASE IV,VERNA, SALCETTE\nVERNA - 403722\nGOA\nINDIA",
+    "supplier_tax_id": "30AABCA8820A1ZI",
+    "buyer_name": "COMMSCOPE EMEA LTD",
+    "buyer_address": "ARSENAAL 2 2\n3905 NN VEENENDAAL-VEENENDAAL\nUTRECHT NETHERLANDS",
+    "consignee_name": "COMMSCOPE EMEA LTD",
+    "consignee_address": "ARSENAAL 2 2\n3905 NN VEENENDAAL-VEENENDAAL\nUTRECHT NETHERLANDS",
+    "currency": "USD",
+    "invoice_total": 644.03,
+    "net_realisable_amount": "",
+    "tax_amount": 115.93,
+    "tax_rate": "18%",
+    "payment_terms": "NET 60 DAYS",
+    "country_of_origin": "IN",
+    "country_of_destination": "",
+    "transit_country": "",
+    "port_of_loading": "MUMBAI AIRPORT",
+    "port_of_discharge": "Amsterdam Airport",
+    "export_type_status": "",
+    "reward_scheme_claim": "Y",
+    "state_code": "30",
+    "district_code": "",
+    "ad_code": "",
+    "iec_number": "1797000683",
+    "total_packages": 1,
+    "gross_weight": "",
+    "net_weight": ""
+  },
+  "sheets": {
+    "ITEM": [
+      {
+        "Item_Ser_No": 10,
+        "Item_RITC": "85447090",
+        "Item_Desc": "Telecommunication Products",
+        "Item_Unit1": "PC",
+        "Item_Unit2": "PC",
+        "PER": "4.29",
+        "Item_Qty": 150.0,
+        "Item_Unit_Price": 4.29,
+        "Itm_Source_Cntry": "INDIA",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "IGST",
+        "Qty Tariff": 150.0,
+        "part_numbers": [
+          "30003544",
+          "FEWLCLC42-JGF002",
+          "GNX100"
+        ],
+        "part_number": "30003544",
+        "model_or_type": "GNX100",
+        "order_number": "990584076",
+        "line_total": 644.03
+      }
+    ],
+    "DRAWBACK": []
+  },
+  "warnings": [
+    "[line_items][row 1] part_numbers: added ['GNX100'] printed inside the row's product / description cell.",
+    "[line_items][row 1] part_numbers: added ['GNX100'] from the item table's part-number column(s)."
+  ],
+  "validation": {
+    "valid": false,
+    "status": "INVALID",
+    "errors": [
+      {
+        "rule": "QTY_X_UNIT_PRICE",
+        "status": "ERROR",
+        "message": "Item 1: Quantity (150.0) x Unit Price (4.29) = 643.50, but extracted line_total is 644.03 (difference 0.53).",
+        "item": 1,
+        "field": "line_total",
+        "expected": 643.5,
+        "actual": 644.03,
+        "difference": 0.53,
+        "retryable": true
+      }
+    ],
+    "warnings": [
+      {
+        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
+        "status": "WARNING",
+        "message": "Item 1: country of origin 'INDIA' differs from header country_of_origin 'IN'.",
+        "item": 1,
+        "field": "Itm_Source_Cntry",
+        "expected": "IN",
+        "actual": "INDIA",
+        "difference": null,
+        "retryable": false
+      }
+    ]
+  },
+  "attempts": 2,
+  "extraction_status": "validation_failed"
+}

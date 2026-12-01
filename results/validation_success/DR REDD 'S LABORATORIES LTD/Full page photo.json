@@ -1,0 +1,243 @@
+{
+  "is_invoice": true,
+  "source_file": "Full page photo.pdf",
+  "shipment_type": "export",
+  "detection": {
+    "export_score": 6,
+    "import_score": 0,
+    "signal": "structural"
+  },
+  "extraction_method": "docling",
+  "ocr_time_seconds": 160.98,
+  "scan_quality": {
+    "skew_deg": -1.0,
+    "skew_ok": true,
+    "clipped_edges": [],
+    "clipped": false,
+    "valid": true,
+    "reasons": [],
+    "n_lines_used": 545,
+    "page_count": 7,
+    "checked_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "bad_pages": []
+  },
+  "invoice_doc_type": "tax invoice",
+  "invoice_check": {
+    "contains_invoice": true,
+    "readable": true,
+    "invoice_pages": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "page_types": {
+      "1": "invoice",
+      "2": "invoice",
+      "3": "invoice",
+      "4": "invoice",
+      "5": "packing_list",
+      "6": "invoice",
+      "7": "invoice"
+    },
+    "document_types": [
+      "invoice",
+      "packing_list"
+    ],
+    "reason": "Multiple invoice pages present with explicit invoice numbers; one packing list page present.",
+    "model": "gpt-5-nano",
+    "error": null
+  },
+  "item_pages": null,
+  "model": "gpt-6-luna",
+  "complexity": "medium",
+  "models_used": [
+    "gpt-6-luna"
+  ],
+  "extraction_time_seconds": 199.06,
+  "token_usage": {
+    "input_tokens": 27756,
+    "cached_input_tokens": 28269,
+    "output_tokens": 6802,
+    "total_tokens": 62827,
+    "cost_usd": 0.00617,
+    "cost_inr": 0.5945
+  },
+  "header": {
+    "invoice_number": "9013554085",
+    "invoice_date": "31.08.2026",
+    "supplier_name": "Dr. Reddy's Laboratories Ltd.",
+    "supplier_address": "FTO Unit 3, Sy No. 41, Bachupally, Bachupally Mandal, Medchal Malkajgiri District. - 500090, INDIA",
+    "supplier_tax_id": "36AAACD7999Q1ZL",
+    "buyer_name": "Dr.Reddy's Laboratories (Pty) Ltd.",
+    "buyer_address": "Building C, Second Floor, Woodmead North Office Park, 54 Maxwell Dr, Woodmead, Sandton-2191, South Africa",
+    "consignee_name": "DR. REDDYS LABORATORIES (Pty) LIMITED",
+    "consignee_address": "Meadowview Business Estate Sandton, Meadowview Lane Johannesburg, RSA-2065 South Africa",
+    "currency": "ZAR",
+    "invoice_total": 7321898.0,
+    "net_realisable_amount": "",
+    "tax_amount": 2105045.68,
+    "tax_rate": "5%",
+    "payment_terms": "Net 180 days from Invoice Date",
+    "country_of_origin": "IN",
+    "country_of_destination": "South Africa",
+    "transit_country": "",
+    "port_of_loading": "MUMBAI",
+    "port_of_discharge": "DURBAN",
+    "export_type_status": "PAID",
+    "reward_scheme_claim": "N",
+    "state_code": "36",
+    "district_code": "",
+    "ad_code": "",
+    "iec_number": "0988002833",
+    "total_packages": 34,
+    "gross_weight": "5,235.000 KG",
+    "net_weight": "912.160 KG"
+  },
+  "sheets": {
+    "ITEM": [
+      {
+        "Item_Ser_No": 1,
+        "Item_RITC": "30049099",
+        "Item_Desc": "INIR 18 (Atomoxetine HCL Capsules 18 mg) 30's",
+        "Item_Unit1": "SU",
+        "Item_Unit2": "",
+        "PER": "Per 1 SU",
+        "Item_Qty": 4930.0,
+        "Item_Unit_Price": 85.0,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "PAID",
+        "Qty Tariff": 4930.0,
+        "part_numbers": [
+          "300027058",
+          "4500068631"
+        ],
+        "part_number": "300027058",
+        "model_or_type": "",
+        "order_number": "4500068631 31.08.2026",
+        "line_total": 419050.0
+      },
+      {
+        "Item_Ser_No": 2,
+        "Item_RITC": "30049099",
+        "Item_Desc": "Topraz 10 Tablets 30s South Africa",
+        "Item_Unit1": "SU",
+        "Item_Unit2": "",
+        "PER": "Per 1 SU",
+        "Item_Qty": 48904.0,
+        "Item_Unit_Price": 40.0,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "PAID",
+        "Qty Tariff": 48904.0,
+        "part_numbers": [
+          "300027586",
+          "4500068631"
+        ],
+        "part_number": "300027586",
+        "model_or_type": "",
+        "order_number": "4500068631 31.08.2026",
+        "line_total": 1956160.0
+      },
+      {
+        "Item_Ser_No": 3,
+        "Item_RITC": "30049099",
+        "Item_Desc": "Yelate 30 (Duloxetine hydrochloride 30 mg)",
+        "Item_Unit1": "SU",
+        "Item_Unit2": "",
+        "PER": "Per 1 SU",
+        "Item_Qty": 28800.0,
+        "Item_Unit_Price": 57.0,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "PAID",
+        "Qty Tariff": 28800.0,
+        "part_numbers": [
+          "300018142",
+          "4500068631"
+        ],
+        "part_number": "300018142",
+        "model_or_type": "",
+        "order_number": "4500068631 31.08.2026",
+        "line_total": 1641600.0
+      },
+      {
+        "Item_Ser_No": 4,
+        "Item_RITC": "30049099",
+        "Item_Desc": "Yelate 30 (Duloxetine hydrochloride 30 mg)",
+        "Item_Unit1": "SU",
+        "Item_Unit2": "",
+        "PER": "Per 1 SU",
+        "Item_Qty": 28800.0,
+        "Item_Unit_Price": 57.0,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "PAID",
+        "Qty Tariff": 28800.0,
+        "part_numbers": [
+          "300018142",
+          "4500068631"
+        ],
+        "part_number": "300018142",
+        "model_or_type": "",
+        "order_number": "4500068631 31.08.2026",
+        "line_total": 1641600.0
+      },
+      {
+        "Item_Ser_No": 5,
+        "Item_RITC": "",
+        "Item_Desc": "Yelate 60 (Duloxetine hydrochloride (~to 60mg duloxetine) 30's)",
+        "Item_Unit1": "SU",
+        "Item_Unit2": "",
+        "PER": "Per 1 SU",
+        "Item_Qty": 29184.0,
+        "Item_Unit_Price": 57.0,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "PAID",
+        "Qty Tariff": 29184.0,
+        "part_numbers": [
+          "300018143",
+          "4500068631"
+        ],
+        "part_number": "300018143",
+        "model_or_type": "",
+        "order_number": "4500068631 / 31.08.2026",
+        "line_total": 1663488.0
+      }
+    ],
+    "DRAWBACK": []
+  },
+  "warnings": [
+    "[line_items][row 1] part_numbers: appended the order number '4500068631 31.08.2026' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 1] part_numbers: added ['4500068631'] from the item table's part-number column(s).",
+    "[line_items][row 2] part_numbers: appended the order number '4500068631 31.08.2026' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 2] part_numbers: added ['4500068631'] from the item table's part-number column(s).",
+    "[line_items][row 3] part_numbers: appended the order number '4500068631 31.08.2026' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 3] part_numbers: added ['4500068631'] from the item table's part-number column(s).",
+    "[line_items][row 4] part_numbers: appended the order number '4500068631 31.08.2026' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 4] part_numbers: added ['4500068631'] from the item table's part-number column(s).",
+    "[line_items][row 5] part_numbers: appended the order number '4500068631 / 31.08.2026' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 5] part_numbers: added ['4500068631'] from the item table's part-number column(s).",
+    "[line_items] item_ser_no reset or repeated partway through the merged list -- renumbered every item 1..N instead of trusting a partial sequence"
+  ],
+  "validation": {
+    "valid": true,
+    "status": "VALID",
+    "errors": [],
+    "warnings": []
+  },
+  "attempts": 1,
+  "extraction_status": "validated"
+}

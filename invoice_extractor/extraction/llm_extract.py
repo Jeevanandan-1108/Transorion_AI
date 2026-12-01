@@ -230,7 +230,7 @@ IMPORTANT: consignee_name and buyer_name are two DIFFERENT company names printed
 IMPORTANT: supplier_address / buyer_address / consignee_address must contain ONLY physical address lines (building/street/area/city/state/postal code/country) -- NEVER a Tax ID, GSTIN, CIN, Registration Number, or similar identifier, even when it's printed glued to the same line as an address line, or stacked directly below the address in the same column with no visible label separating them. Confirmed real misses: a buyer's own postal code had "TAX ID : 83-2387668" printed right after it on the same line with no separator ("53188-1615  TAX ID : 83-2387668") and that tax ID got wrongly appended into buyer_address; a supplier's address block had "C Ex Reg No:", "GSTIN :", and "CIN:" lines stacked immediately below it in the same left column, and those got wrongly absorbed into supplier_address. Recognize these by their own label/pattern (a "TAX ID"/"GSTIN"/"CIN"/"Reg No" prefix, or a code matching a GSTIN/CIN/registration-number shape) and stop the address there -- route GSTIN/tax-ID specifically to supplier_tax_id if that's what it is, and simply omit the rest (CIN, Reg No) if there is no dedicated field for it, rather than letting it bleed into the address string.
 
 - currency: Invoice Currency code (e.g. "USD", "EUR", "INR", "GBP") (string or null). Take it from the code printed next to the INVOICE's own amounts (e.g. "INR 2,527.70" in the unit price / total columns). The "Currency" box on an air waybill or bill of lading is the transport-charge currency, NOT the invoice currency -- do not use it when the invoice prints its own.
-- invoice_total: The actual amount chargeable/payable to the buyer, in the SAME currency you put in `currency` above (numeric or null). ONLY extract a value that is EXPLICITLY PRINTED on the document itself under a label such as "Amount Chargeable", "Grand Total", "Total Value" or "Total Invoice Value". NEVER compute, sum, derive, or otherwise deduce this field from the line items yourself, even as a fallback when no explicit total is printed -- if there is no explicitly labeled total anywhere on the document, leave invoice_total null. A number you calculated is not the same thing as a number the document states, and this field must only ever hold the latter; a separate, deterministic check elsewhere reconciles the printed total against the line items -- that is not your job, and guessing at it yourself only hides a real mismatch instead of surfacing it. CRITICAL: NEVER use a "Total F.O.B Value" / "FOB Value" line for this field. On Indian export invoices that value is routinely printed in INR for customs/RBI declaration purposes even when the invoice's trade currency is USD/EUR/etc -- using it here silently mixes a rupee figure into a field tagged with the wrong currency. If the only total-like number you can find is explicitly labeled "F.O.B Value", leave invoice_total null rather than use it. CRITICAL -- if invoice_number above holds MORE THAN ONE invoice number (a combined document): do NOT sum the invoices' totals into one number. Confirmed real case: two FULLY SEPARATE, independently-numbered invoices (each its own header, its own items, its own explicitly printed "TOTAL INVOICE AMOUNT" line -- 4,416.00 for one, 1,472.00 for the other) were bundled into a single PDF; the correct invoice_total is "4416.00 / 1472.00", NOT "5888" (their sum) -- 5888 is not a real amount printed anywhere and doesn't belong to either invoice. Instead, find EACH sub-invoice's own explicitly printed total (same labels as above: "Amount Chargeable", "Grand Total", "Total Invoice Value", "Total Invoice Amount") and join them with " / " in the SAME order as their invoice numbers in invoice_number, so total N corresponds to invoice number N -- exactly like invoice_date does. If a given sub-invoice has no total of its own explicitly printed, its own position in this " / "-joined value is null, not a computed figure.
+- invoice_total: The actual amount chargeable/payable to the buyer, in the SAME currency you put in `currency` above (numeric or null). ONLY extract a value that is EXPLICITLY PRINTED on the document itself under a label such as "Amount Chargeable", "Grand Total", "Total Value" or "Total Invoice Value". NEVER compute, sum, derive, or otherwise deduce this field from the line items yourself, even as a fallback when no explicit total is printed -- if there is no explicitly labeled total anywhere on the document, leave invoice_total null. A number you calculated is not the same thing as a number the document states, and this field must only ever hold the latter; a separate, deterministic check elsewhere reconciles the printed total against the line items -- that is not your job, and guessing at it yourself only hides a real mismatch instead of surfacing it. CRITICAL: NEVER use a "Total F.O.B Value" / "FOB Value" line for this field. On Indian export invoices that value is routinely printed in INR for customs/RBI declaration purposes even when the invoice's trade currency is USD/EUR/etc -- using it here silently mixes a rupee figure into a field tagged with the wrong currency. If the only total-like number you can find is explicitly labeled "F.O.B Value", leave invoice_total null rather than use it. CRITICAL: a "TOTAL:-" (or similar) label sitting in the invoice's summary block next to a BARE WHOLE NUMBER with no decimal places is very often that block's quantity/pairs/pieces subtotal reusing the same row position as the monetary columns, NOT the monetary total -- a real invoice_total on a document that otherwise prices everything to two decimal places (8200.00, 10986.00, ...) almost always carries its own cents too. Confirmed real case: a summary row read "...│ TOTAL:- │ 2,200" where 2,200 was the table's total quantity of pairs (also printed explicitly a few lines later as "NO. OF PAIRS: 2,200"), while the real total (45,386.09, confirmed by the amount-in-words line further down) was printed on a LATER page, separated from its own "Amount Chargeable"/"G-Total" label by the page break. Do not let a label positioned near a plausible-looking number stand in for genuinely finding where that label's OWN value is printed, even across a page boundary. CRITICAL -- if invoice_number above holds MORE THAN ONE invoice number (a combined document): do NOT sum the invoices' totals into one number. Confirmed real case: two FULLY SEPARATE, independently-numbered invoices (each its own header, its own items, its own explicitly printed "TOTAL INVOICE AMOUNT" line -- 4,416.00 for one, 1,472.00 for the other) were bundled into a single PDF; the correct invoice_total is "4416.00 / 1472.00", NOT "5888" (their sum) -- 5888 is not a real amount printed anywhere and doesn't belong to either invoice. Instead, find EACH sub-invoice's own explicitly printed total (same labels as above: "Amount Chargeable", "Grand Total", "Total Invoice Value", "Total Invoice Amount") and join them with " / " in the SAME order as their invoice numbers in invoice_number, so total N corresponds to invoice number N -- exactly like invoice_date does. If a given sub-invoice has no total of its own explicitly printed, its own position in this " / "-joined value is null, not a computed figure. CRITICAL: this " / " joining is ONLY ever for genuinely separate sub-invoices (one per invoice_number). When there is only ONE invoice number, invoice_total must be a SINGLE value in the SAME currency as `currency` above, even when the document ALSO prints that same total restated in a different currency elsewhere (e.g. an INR-denominated "Total Value in INR" or FOB-value line for customs declaration, alongside the real USD/EUR trade total). Do NOT join the two currencies' figures together with " / " -- that is not two sub-invoices, it is one total shown twice. Extract only the figure in `currency`'s own denomination and leave the other one out entirely.
 - net_realisable_amount: Net Realisable / Net Chargeable Amount after deductions (numeric or null). CRITICAL: Extract ONLY if explicitly labeled as "Net Realisable", "Net Chargeable", or "Realizable Value". NEVER map "Assessable Value", "Taxable Value", or "Total Amount" into this field. If not explicitly labeled as net realisable/chargeable, return null.
 - tax_amount: Total Tax / IGST Amount (numeric or null)
 - tax_rate: Tax Rate (e.g. "18%") if explicitly stated (string or null)
@@ -1828,6 +1828,136 @@ def apply_line_item_guardrails(items_raw: list[dict[str, Any]] | None, invoice_t
     return notes
 
 
+def _repair_quantity_mistaken_for_total(
+    header_raw: dict[str, Any],
+    items_raw: list[dict[str, Any]],
+    invoice_text: str,
+    total_qty: float | int | None,
+    notes: list[str] | None,
+) -> None:
+    """invoice_total sometimes comes back holding the item table's TOTAL
+    QUANTITY, not a monetary amount -- confirmed real case (6167-FWD
+    INV.pdf): the invoice's summary block prints the quantity-of-pairs
+    total ("2,200") beside an unrelated "TOTAL:-" label in the same row as
+    the INR taxable-value columns, while the real total (45,386.09,
+    confirmed by the amount-in-words line) sits on the NEXT page with its
+    own label ("Amount Chargeable" / "G-Total") separated from it by the
+    page break -- so the model latches onto the nearer, wrongly-labeled
+    number instead.
+
+    Trigger is deliberately narrow so this can only ever fire on that exact
+    confusion, never on a genuine total: invoice_total must be a whole
+    number (a real monetary total on these invoices always carries cents)
+    that is EXACTLY equal to the summed item quantities, and must already
+    contradict the summed line amounts (so a correct whole-number total
+    that simply happens to equal total_qty by sheer coincidence AND still
+    reconciles with the line items is left alone)."""
+    invoice_total = _to_float(header_raw.get("invoice_total"))
+    if invoice_total is None or invoice_total != int(invoice_total):
+        return
+    if not total_qty or invoice_total != total_qty:
+        return
+
+    line_amounts = [_to_float(it.get("line_total")) for it in items_raw if isinstance(it, dict)]
+    if not line_amounts or any(a is None for a in line_amounts):
+        return
+    line_sum = sum(line_amounts)
+    if abs(line_sum - invoice_total) <= max(1.0, invoice_total * 0.02):
+        return
+
+    from decimal import Decimal
+    from invoice_extractor.validation.invoice_validator import (
+        AMOUNT_TOLERANCE, _find_adjustment_candidates, _reconcile_with_adjustments,
+    )
+
+    base = Decimal(str(line_sum))
+    adjustments = _find_adjustment_candidates(invoice_text)
+
+    # Every decimal-formatted amount printed anywhere in the document, most
+    # frequently printed first -- a genuine grand total is routinely printed
+    # twice (once per its own label, e.g. "Amount Chargeable" and "G-Total"),
+    # while most other figures (each line's own amount, an intermediate
+    # subtotal) are printed only once.
+    counts: dict[str, int] = {}
+    for m in _MONEY_RE.finditer(invoice_text):
+        counts[m.group(0)] = counts.get(m.group(0), 0) + 1
+    seen: set[str] = set()
+    ordered = sorted(counts, key=lambda s: -counts[s])
+
+    for amount_str in ordered:
+        key = amount_str.replace(",", "")
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            candidate = Decimal(key)
+        except Exception:
+            continue
+        if candidate == base or float(candidate) == invoice_total:
+            continue
+        combo = _reconcile_with_adjustments(base, candidate, adjustments, AMOUNT_TOLERANCE)
+        if combo is None and counts[amount_str] >= 2 and Decimal("0.5") * base <= candidate <= Decimal("2") * base:
+            combo = []  # the duplicate-amount heuristic itself is the evidence
+        if combo is not None:
+            header_raw["invoice_total"] = float(candidate)
+            if notes is not None:
+                applied = (
+                    ", ".join(f"{label} ({amt:+})" for label, amt in combo) if combo
+                    else f"printed {counts[amount_str]}x in the document"
+                )
+                notes.append(
+                    f"[header] invoice_total: {invoice_total} was actually the item table's total "
+                    f"quantity ({int(total_qty)}), not an amount -- replaced with {candidate}, which "
+                    f"reconciles with the line total {line_sum} ({applied})."
+                )
+            return
+
+
+def _repair_single_invoice_multi_currency_total(
+    header_raw: dict[str, Any], items_raw: list[dict[str, Any]] | None, notes: list[str] | None,
+) -> None:
+    """invoice_total sometimes comes back "/"-joined (e.g. "162527.51 /
+    15545756.33") even though invoice_number is a SINGLE value, not a
+    combined document -- the invoice prints its total in two currencies
+    (its own trade currency, plus an INR-equivalent for customs/FOB
+    declaration purposes), and the model wrongly applied the
+    multiple-sub-invoices joining rule to that instead. Confirmed real
+    case: TN27INV-10031551 INV.pdf -- currency is USD, the one line item's
+    line_total is 162527.51 (matching the first joined part exactly), and
+    15545756.33 is that same amount restated in INR.
+
+    Keeps only the part that reconciles with the summed line items (always
+    printed in the invoice's own `currency`), dropping the other
+    currency's restatement. invoice_number holding more than one part is
+    the ONLY legitimate reason for invoice_total to hold more than one
+    part -- this never touches a genuinely combined document."""
+    if len(_split_combined_parts(header_raw.get("invoice_number"))) > 1:
+        return
+
+    total_parts = _split_combined_parts(header_raw.get("invoice_total"))
+    if len(total_parts) <= 1:
+        return
+    values = [(p, _to_float(p)) for p in total_parts]
+    if any(v is None for _, v in values):
+        return
+
+    items = items_raw if isinstance(items_raw, list) else []
+    line_amounts = [_to_float(it.get("line_total")) for it in items if isinstance(it, dict)]
+    line_sum = (
+        sum(line_amounts) if line_amounts and all(a is not None for a in line_amounts) else None
+    )
+    best = min(values, key=lambda pv: abs(pv[1] - line_sum)) if line_sum is not None else values[0]
+
+    header_raw["invoice_total"] = best[1]
+    if notes is not None:
+        dropped = ", ".join(p for p, v in values if v != best[1])
+        notes.append(
+            f"[header] invoice_total: kept {best[1]} and dropped {dropped} -- this is ONE invoice "
+            f"(invoice_number is not combined), so the extra figure is this same total restated in "
+            f"another currency (e.g. an INR customs/FOB value), not a second sub-invoice."
+        )
+
+
 def apply_header_guardrails(
     header_raw: dict[str, Any] | None,
     items_raw: list[dict[str, Any]] | None,
@@ -1847,6 +1977,8 @@ def apply_header_guardrails(
     if "net realis" not in low_text and "net charge" not in low_text and "realisable" not in low_text:
         if header_raw.get("net_realisable_amount") is not None:
             header_raw["net_realisable_amount"] = None
+
+    _repair_single_invoice_multi_currency_total(header_raw, items_raw, notes)
 
     invoice_total = _to_float(header_raw.get("invoice_total"))
     if invoice_total is not None and (header_raw.get("currency") or "").strip().upper() != "INR":
@@ -1883,6 +2015,9 @@ def apply_header_guardrails(
         q for it in items_for_qty
         if isinstance(q := it.get("quantity"), (int, float))
     ) if items_for_qty else None
+
+    _repair_quantity_mistaken_for_total(header_raw, items_for_qty, invoice_text, total_qty, notes)
+
     if total_qty:
         candidates = []
         for ln in invoice_text.splitlines():

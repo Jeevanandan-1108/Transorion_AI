@@ -1,0 +1,183 @@
+{
+  "is_invoice": true,
+  "source_file": "TN27INV-10031571 INV.pdf",
+  "shipment_type": "export",
+  "detection": {
+    "export_score": 3,
+    "import_score": 0,
+    "signal": "keyword"
+  },
+  "extraction_method": "2d_layout_canvas",
+  "ocr_time_seconds": 0.0,
+  "scan_quality": {
+    "skew_deg": null,
+    "skew_ok": true,
+    "clipped_edges": [],
+    "clipped": false,
+    "valid": true,
+    "reasons": [],
+    "n_lines_used": 0,
+    "page_count": 3,
+    "checked_pages": [],
+    "bad_pages": []
+  },
+  "invoice_doc_type": "commercial invoice",
+  "invoice_check": {
+    "contains_invoice": true,
+    "readable": true,
+    "invoice_pages": [
+      1,
+      2,
+      3
+    ],
+    "page_types": {
+      "1": "invoice",
+      "2": "invoice",
+      "3": "invoice"
+    },
+    "document_types": [
+      "commercial_invoice",
+      "no_commercial_value_invoice"
+    ],
+    "reason": "Pages contain export commercial invoice with itemized lines and totals.",
+    "model": "gpt-5-nano",
+    "error": null
+  },
+  "item_pages": null,
+  "model": "gpt-4o-mini",
+  "complexity": "complex",
+  "models_used": [
+    "gpt-4o-mini"
+  ],
+  "extraction_time_seconds": 27.21,
+  "token_usage": {
+    "input_tokens": 18946,
+    "cached_input_tokens": 8320,
+    "output_tokens": 1154,
+    "total_tokens": 28420,
+    "cost_usd": 0.003763,
+    "cost_inr": 0.3626
+  },
+  "header": {
+    "invoice_number": "TN27INV 10031571",
+    "invoice_date": "2026-08-27",
+    "supplier_name": "FLEXTRONICS TECHNOLOGIES (INDIA) PRIVATE LIMITED",
+    "supplier_address": "Private Bonded Warehouse (MOOWR)\nPLOT NO 3 SIPCOT INDUSTRIAL PARK PHASE II\nSIPCOT Industrial Park, Sandavellur \"C\" Village\nSUNGUVARCHATTIRAM, SRIPERUMBUDUR, TN 602106, INDIA",
+    "supplier_tax_id": "33AAACF5248E1Z0",
+    "buyer_name": "FLEXTRONICS TELECOM SYSTEMS LTD",
+    "buyer_address": "LEVEL 3 ALEXANDER HOUSE, 35 CYBERCITY\nEBENE -",
+    "consignee_name": "CISCO SYSTEMS INTERNATIONAL BV",
+    "consignee_address": "SCHOORGRAS 12 S, BERINGE,5986PK,\nNetherlands",
+    "currency": "USD",
+    "invoice_total": 27968.85,
+    "net_realisable_amount": "",
+    "tax_amount": "",
+    "tax_rate": "",
+    "payment_terms": "EOM 90 Days",
+    "country_of_origin": "",
+    "country_of_destination": "NETHERLANDS",
+    "transit_country": "",
+    "port_of_loading": "Chennai",
+    "port_of_discharge": "",
+    "export_type_status": "",
+    "reward_scheme_claim": "N",
+    "state_code": "33",
+    "district_code": "",
+    "ad_code": "",
+    "iec_number": "0500076375",
+    "total_packages": "",
+    "gross_weight": "",
+    "net_weight": ""
+  },
+  "sheets": {
+    "ITEM": [
+      {
+        "Item_Ser_No": 1,
+        "Item_RITC": "85176290",
+        "Item_Desc": "Catalyst 9500 24x1/10/25G and India",
+        "Item_Unit1": "ea",
+        "Item_Unit2": "ea",
+        "PER": "2577.478433",
+        "Item_Qty": 2.0,
+        "Item_Unit_Price": 2577.478433,
+        "Itm_Source_Cntry": "India",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "IGST 0%",
+        "Qty Tariff": 2.0,
+        "part_numbers": [
+          "C9500-24Y4C-A",
+          "CIS2-C9500-24Y4C-A-86X115333",
+          "120451351-51",
+          "24x1/10/25G"
+        ],
+        "part_number": "C9500-24Y4C-A",
+        "model_or_type": "",
+        "order_number": "",
+        "line_total": 5154.96
+      },
+      {
+        "Item_Ser_No": 2,
+        "Item_RITC": "85176290",
+        "Item_Desc": "Nexus 9200 with 48p 100M/1GT, India",
+        "Item_Unit1": "ea",
+        "Item_Unit2": "ea",
+        "PER": "2297.695022",
+        "Item_Qty": 3.0,
+        "Item_Unit_Price": 2297.695022,
+        "Itm_Source_Cntry": "India",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "IGST 0%",
+        "Qty Tariff": 3.0,
+        "part_numbers": [
+          "N9K-C92348GC-FX3",
+          "CIS2-N9K-C92348GC-FX3-86X116240",
+          "120544602-2",
+          "100M/1GT"
+        ],
+        "part_number": "N9K-C92348GC-FX3",
+        "model_or_type": "",
+        "order_number": "",
+        "line_total": 6893.09
+      },
+      {
+        "Item_Ser_No": 3,
+        "Item_RITC": "85176290",
+        "Item_Desc": "Cisco Catalyst 9600 Series 6 S, India",
+        "Item_Unit1": "ea",
+        "Item_Unit2": "ea",
+        "PER": "7960.397786",
+        "Item_Qty": 2.0,
+        "Item_Unit_Price": 7960.397786,
+        "Itm_Source_Cntry": "India",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "IGST 0%",
+        "Qty Tariff": 2.0,
+        "part_numbers": [
+          "C9606R",
+          "CIS2-C9606R-86X116243",
+          "120545111-1"
+        ],
+        "part_number": "C9606R",
+        "model_or_type": "",
+        "order_number": "",
+        "line_total": 15920.8
+      }
+    ],
+    "DRAWBACK": []
+  },
+  "warnings": [
+    "[line_items][row 1] part_numbers: added ['24x1/10/25G'] printed inside the row's product / description cell.",
+    "[line_items][row 1] part_numbers: added ['24x1/10/25G'] from the item table's part-number column(s).",
+    "[line_items][row 2] part_numbers: added ['100M/1GT'] printed inside the row's product / description cell.",
+    "[line_items][row 2] part_numbers: added ['100M/1GT'] from the item table's part-number column(s).",
+    "state_code '27' didn't match supplier GSTIN's state prefix '33' -- used the GSTIN's instead"
+  ],
+  "validation": {
+    "valid": true,
+    "status": "VALID",
+    "errors": [],
+    "warnings": []
+  },
+  "attempts": 1,
+  "extraction_status": "validated"
+}
