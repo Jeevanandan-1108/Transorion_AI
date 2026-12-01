@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class SezExportTemplateItemChunk0Row(BaseModel):
-    """Sheet 'ITEM', chunk 0 (9 field(s)).
+    """Sheet 'ITEM', chunk 0 (7 field(s)).
     
     Field names below are Python-safe versions of the template's own real
     column names -- see each field's `alias=` for the exact column name the
@@ -20,13 +20,11 @@ class SezExportTemplateItemChunk0Row(BaseModel):
     """
     model_config = ConfigDict(populate_by_name=True)
     item_ser_no: Optional[str] = Field(default=None, alias='Item_Ser_No', description='Row/item identifier this data belongs to -- copy EXACTLY as printed, matching the same identifier used elsewhere on this document for that row, so this answer can be matched back to the right row afterward.')
-    item_ritc: Optional[str] = Field(default=None, alias='Item_RITC', description='Also printed as: HSN Code, HSN/SAC Code, RITC Code, Tariff Code, CTN, RTC')
-    item_desc: Optional[str] = Field(default=None, alias='Item_Desc', description='Also printed as: Description of Goods, Item Description, Product Description, Material Description, Mat Desc, Product Name, Goods Description')
-    item_unit1: Optional[str] = Field(default=None, alias='Item_Unit1', description='Also printed as: Unit of Measure, UOM, Unit, UQC')
     item_unit2: Optional[str] = Field(default=None, alias='Item_Unit2', description='Also printed as: Secondary Unit, Second UOM')
     per: Optional[str] = Field(default=None, alias='PER', description='Also printed as: Per Unit, Price Per')
-    item_qty: Optional[float | str] = Field(default=None, alias='Item_Qty', description='Also printed as: Quantity, Qty, Number of Items')
-    item_unit_price: Optional[float | str] = Field(default=None, alias='Item_Unit_Price', description='Also printed as: Unit Price, Rate, Price per Unit, Rate per Unit')
+    itmigststatus: Optional[str] = Field(default=None, alias='ItmIGSTstatus', description='Also printed as: IGST Status, LUT, Bond Status, GST Payment Status')
+    state_code: Optional[str] = Field(default=None, alias='State Code', description='Also printed as: State Code, Exporter State Code, State Code : MH(12), State Code :, State Code Number, State, State / State Code')
+    district_code: Optional[str] = Field(default=None, alias='District Code', description='Also printed as: District Code, District Code Number, District')
     qty_tariff: Optional[float | str] = Field(default=None, alias='Qty Tariff', description='Also printed as: Quantity for Tariff, Tariff Quantity')
     unit_tariff: Optional[str] = Field(default=None, alias='Unit Tariff', description='Also printed as: Unit for Tariff, Tariff Unit')
 

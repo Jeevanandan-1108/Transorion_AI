@@ -97,7 +97,7 @@ class ValidationResult:
 # validate.validate_and_coerce carries on every item row.
 _ITEM_FIELDS: dict[str, dict[str, str | None]] = {
     "export": {
-        "ser_no": "Item_Ser_No", "description": "Item_Desc",
+        "ser_no": "Item_Ser_No", "description": None,
         "quantity": "Item_Qty", "unit": "Item_Unit1",
         "unit_price": "Item_Unit_Price", "line_amount": "line_total",
         "taxable_value": "line_total",
@@ -107,7 +107,7 @@ _ITEM_FIELDS: dict[str, dict[str, str | None]] = {
         "state_code": "State Code", "total_packages": "ItmTotpkg",
     },
     "import": {
-        "ser_no": "SL_No", "description": "Item_Desc1",
+        "ser_no": "SL_No", "description": None,
         "quantity": "Item_Qty", "unit": "Item_Unit",
         "unit_price": "Item_Unit_Price", "line_amount": "line_total",
         "taxable_value": "line_total",

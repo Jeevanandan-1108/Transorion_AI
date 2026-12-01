@@ -41,9 +41,11 @@ def _valid_item():
 
 
 def _invalid_item():
+    # No unit price -- a required item field. (The description is no longer
+    # an output column, so a blank one no longer fails validation.)
     return {
-        "item_ser_no": 1, "product_description": "", "quantity": 10,
-        "unit_of_measurement": "PCS", "unit_price": 10.0, "line_total": 100.0,
+        "item_ser_no": 1, "product_description": "A REAL DESCRIPTION", "quantity": 10,
+        "unit_of_measurement": "PCS", "unit_price": None, "line_total": 100.0,
         "part_numbers": [_PN],
     }
 

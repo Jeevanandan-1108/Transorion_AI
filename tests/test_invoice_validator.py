@@ -209,15 +209,15 @@ def test_missing_unit_is_not_flagged_or_retried():
 
 
 def test_part_number_matches_source_passes():
-    items = [{"Item_Desc1": "ITEM P/N: 100-046567-001", "part_number": "100-046567-001", "order_number": ""}]
-    checks = validate_source_consistency(items, "import", invoice_text="")
+    items = [{"Product Desc": "ITEM P/N: 100-046567-001", "part_number": "100-046567-001", "order_number": ""}]
+    checks = validate_source_consistency(items, "Logysis import Template", invoice_text="")
     c = _find(checks, "PART_NUMBER_SOURCE_MATCH", item=1)
     assert c.status == "PASS"
 
 
 def test_part_number_mismatch_errors():
-    items = [{"Item_Desc1": "ITEM P/N: 100-046567-001", "part_number": "100-046567-002", "order_number": ""}]
-    checks = validate_source_consistency(items, "import", invoice_text="")
+    items = [{"Product Desc": "ITEM P/N: 100-046567-001", "part_number": "100-046567-002", "order_number": ""}]
+    checks = validate_source_consistency(items, "Logysis import Template", invoice_text="")
     c = _find(checks, "PART_NUMBER_SOURCE_MATCH", item=1)
     assert c.status == "ERROR"
     assert c.retryable is True

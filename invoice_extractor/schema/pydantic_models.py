@@ -1,5 +1,6 @@
 from __future__ import annotations
 import importlib
+import logging
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any, Optional
 
@@ -9,6 +10,8 @@ from invoice_extractor.schema.schema import field_description_text
 
 if TYPE_CHECKING:
     from invoice_extractor.extraction.chunked_extraction import FieldChunk
+
+logger = logging.getLogger("invoice_extractor")
 
 
 def is_number_type(schema_type: str) -> bool:
@@ -88,11 +91,31 @@ def rows_model_for_chunk(chunk: "FieldChunk", row_model: type[BaseModel] | None 
     return rows_wrapper_model(f"{chunk.sheet}Chunk{chunk.index}Rows", row_model)
 
 
+def static_row_model_for(chunk: "FieldChunk", shipment_type: str | None) -> type[BaseModel] | None:
+    """The generated model for this chunk, only while it asks for exactly the
+    chunk's columns. A template whose columns changed since
+    tools/generate_template_models.py last ran falls back to the dynamic
+    model, so the LLM is never asked for columns the template no longer
+    marks for extraction (or denied ones it now does)."""
+    model = generated_chunk_models(shipment_type).get((chunk.sheet, chunk.index))
+    if model is None:
+        return None
+    asked = {f.alias or name for name, f in model.model_fields.items()}
+    expected = set(chunk.fields) | ({chunk.link_field} if chunk.link_field else set())
+    if asked != expected:
+        logger.warning(
+            "Generated model for %s %s chunk %d is out of date with the template (asks %s, template has %s) "
+            "-- using the dynamic model; re-run tools/generate_template_models.py %s",
+            shipment_type, chunk.sheet, chunk.index, sorted(asked), sorted(expected), shipment_type,
+        )
+        return None
+    return model
+
+
 def group_rows_model(chunks: list["FieldChunk"], shipment_type: str | None) -> type[BaseModel]:
     field_defs: dict[str, Any] = {}
     for chunk in chunks:
-        static_row_model = generated_chunk_models(shipment_type).get((chunk.sheet, chunk.index))
-        row_model = static_row_model or row_model_for_chunk(chunk)
+        row_model = static_row_model_for(chunk, shipment_type) or row_model_for_chunk(chunk)
         field_defs[chunk_key(chunk)] = (list[row_model], Field(default_factory=list))
     return create_model("ChunkGroupRows", **field_defs)
 

@@ -36,7 +36,7 @@ def test_map_export_item_basic_fields():
     }
     mapped = _map_export_item(item, {})
     assert mapped["Item_RITC"] == "84831099"
-    assert mapped["Item_Desc"] == "ROTOR SHAFT"
+    assert "Item_Desc" not in mapped
     assert (mapped["Item_Qty"], mapped["Item_Unit1"], mapped["Item_Unit_Price"]) == (10, "PCS", 5.0)
     # The line amount is no longer an ITEM column; validate_and_coerce carries
     # it as line_total instead (see the zero-line-total test below).
@@ -139,7 +139,7 @@ def test_map_import_item_basic_fields():
         "country_of_origin": "DE", "igst_amount": "", "igst_rate": "", "packages": "",
     }
     mapped = _map_import_item(item, {})
-    assert mapped["Item_Desc1"] == "VALVE"
+    assert "Item_Desc1" not in mapped
     assert mapped["Item_Country_Org"] == "DE"
     # Model is annotated "from master data" in the focus IMP template (c99366b),
     # so it is no longer filled from the invoice.

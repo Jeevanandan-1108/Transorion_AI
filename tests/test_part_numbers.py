@@ -103,16 +103,16 @@ def test_priceless_repeat_is_found_through_a_shared_part_number_of_any_position(
 
 
 def test_description_part_number_matching_any_candidate_passes():
-    items = [{"Item_Desc1": "ITEM P/N: 100-046567-001", "part_number": "HUA44295",
+    items = [{"Product Desc": "ITEM P/N: 100-046567-001", "part_number": "HUA44295",
               "part_numbers": ["HUA44295", "100-046567-001"], "order_number": ""}]
-    check = next(c for c in validate_source_consistency(items, "import", invoice_text="") if c.rule == "PART_NUMBER_SOURCE_MATCH")
+    check = next(c for c in validate_source_consistency(items, "Logysis import Template", invoice_text="") if c.rule == "PART_NUMBER_SOURCE_MATCH")
     assert check.status == "PASS"
 
 
 def test_description_part_number_matching_none_still_errors():
-    items = [{"Item_Desc1": "ITEM P/N: 100-046567-001", "part_number": "HUA44295",
+    items = [{"Product Desc": "ITEM P/N: 100-046567-001", "part_number": "HUA44295",
               "part_numbers": ["HUA44295", "ZZ-1"], "order_number": ""}]
-    check = next(c for c in validate_source_consistency(items, "import", invoice_text="") if c.rule == "PART_NUMBER_SOURCE_MATCH")
+    check = next(c for c in validate_source_consistency(items, "Logysis import Template", invoice_text="") if c.rule == "PART_NUMBER_SOURCE_MATCH")
     assert check.status == "ERROR" and check.retryable
 
 
@@ -200,7 +200,7 @@ def test_recovery_never_invents_a_part_number_from_the_hsn_code():
 def test_an_empty_row_is_a_retryable_error_when_another_row_has_a_part_number():
     items = [{"Item_Desc1": "WIDGET", "part_numbers": ["AB-1234"], "order_number": ""},
              {"Item_Desc1": "GADGET", "part_numbers": [], "order_number": ""}]
-    check = next(c for c in validate_source_consistency(items, "import", invoice_text="")
+    check = next(c for c in validate_source_consistency(items, "Logysis import Template", invoice_text="")
                  if c.rule == "PART_NUMBERS_REQUIRED" and c.item == 2)
     assert check.status == "ERROR" and check.retryable
 
@@ -222,7 +222,7 @@ def test_an_invoice_that_prints_no_code_at_all_is_warned_about_not_failed():
 
 def test_a_row_with_a_part_number_passes_the_required_check():
     items = [{"Item_Desc1": "WIDGET", "part_numbers": ["AB-1234"], "order_number": ""}]
-    check = next(c for c in validate_source_consistency(items, "import", invoice_text="")
+    check = next(c for c in validate_source_consistency(items, "Logysis import Template", invoice_text="")
                  if c.rule == "PART_NUMBERS_REQUIRED")
     assert check.status == "PASS"
 
