@@ -80,7 +80,7 @@
         "invoice_date": "2026-08-21",
         "supplier_name": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
         "supplier_address": "21, Lane 373, Ming Tzu 1st Rd.,80759\nSan Ming Dist., Kaohsiung, Taiwan, China",
-        "supplier_tax_id": "",
+        "supplier_tax_id": "null",
         "buyer_name": "Schneider Electric IT Business India Pvt. Ltd.",
         "buyer_address": "Part of Sy No. 9,10,12,13,21,22 Thattanahalli village,\nPart of Sy No.534,536,537,538,561,566,\n568,574,575,576,Madiwala Village, Kasaba\nHobli, Anekal Taluk Bengaluru Urban,\nKarnataka,562107",
         "consignee_name": "Schneider Electric IT Business India Pvt. Ltd.",
@@ -88,10 +88,10 @@
         "currency": "USD",
         "invoice_total": 1488.0,
         "net_realisable_amount": "",
-        "tax_amount": "",
-        "tax_rate": "",
+        "tax_amount": "null",
+        "tax_rate": "null",
         "payment_terms": "AMS 75 days",
-        "country_of_origin": "TAIWAN",
+        "country_of_origin": "null",
         "country_of_destination": "IN",
         "transit_country": "",
         "port_of_loading": "Changzhou,CN",
@@ -141,7 +141,30 @@
         "valid": true,
         "status": "VALID",
         "errors": [],
-        "warnings": []
+        "warnings": [
+          {
+            "rule": "FORMAT_TYPE",
+            "status": "WARNING",
+            "message": "ad_code 'null' doesn't match the expected 14-digit AD Code shape.",
+            "item": null,
+            "field": "ad_code",
+            "expected": null,
+            "actual": "null",
+            "difference": null,
+            "retryable": false
+          },
+          {
+            "rule": "FORMAT_TYPE",
+            "status": "WARNING",
+            "message": "iec_number 'null' isn't the usual 10-character IEC shape.",
+            "item": null,
+            "field": "iec_number",
+            "expected": null,
+            "actual": "null",
+            "difference": null,
+            "retryable": false
+          }
+        ]
       }
     },
     {
@@ -150,7 +173,7 @@
         "invoice_date": "2026-08-21",
         "supplier_name": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
         "supplier_address": "21, Lane 373, Ming Tzu 1st Rd.,80759\nSan Ming Dist., Kaohsiung, Taiwan, China",
-        "supplier_tax_id": "",
+        "supplier_tax_id": "null",
         "buyer_name": "Schneider Electric IT Business India Pvt. Ltd.",
         "buyer_address": "Part of Sy No. 9,10,12,13,21,22 Thattanahalli village,\nPart of Sy No.534,536,537,538,561,566,\n568,574,575,576,Madiwala Village, Kasaba\nHobli, Anekal Taluk Bengaluru Urban,\nKarnataka,562107",
         "consignee_name": "Schneider Electric IT Business India Pvt. Ltd.",
@@ -158,10 +181,10 @@
         "currency": "USD",
         "invoice_total": 2112.12,
         "net_realisable_amount": "",
-        "tax_amount": "",
-        "tax_rate": "",
+        "tax_amount": "null",
+        "tax_rate": "null",
         "payment_terms": "AMS 75 days",
-        "country_of_origin": "TAIWAN",
+        "country_of_origin": "null",
         "country_of_destination": "IN",
         "transit_country": "",
         "port_of_loading": "Changzhou,CN",
@@ -325,7 +348,30 @@
         "valid": true,
         "status": "VALID",
         "errors": [],
-        "warnings": []
+        "warnings": [
+          {
+            "rule": "FORMAT_TYPE",
+            "status": "WARNING",
+            "message": "ad_code 'null' doesn't match the expected 14-digit AD Code shape.",
+            "item": null,
+            "field": "ad_code",
+            "expected": null,
+            "actual": "null",
+            "difference": null,
+            "retryable": false
+          },
+          {
+            "rule": "FORMAT_TYPE",
+            "status": "WARNING",
+            "message": "iec_number 'null' isn't the usual 10-character IEC shape.",
+            "item": null,
+            "field": "iec_number",
+            "expected": null,
+            "actual": "null",
+            "difference": null,
+            "retryable": false
+          }
+        ]
       }
     },
     {
@@ -334,7 +380,7 @@
         "invoice_date": "2026-08-21",
         "supplier_name": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
         "supplier_address": "21, Lane 373, Ming Tzu 1st Rd.,80759\nSan Ming Dist., Kaohsiung, Taiwan, China",
-        "supplier_tax_id": "",
+        "supplier_tax_id": "null",
         "buyer_name": "Schneider Electric IT Business India Pvt. Ltd.",
         "buyer_address": "Part of Sy No. 9,10,12,13,21,22 Thattanahalli village,\nPart of Sy No.534,536,537,538,561,566,\n568,574,575,576,Madiwala Village, Kasaba\nHobli, Anekal Taluk Bengaluru Urban,\nKarnataka,562107",
         "consignee_name": "Schneider Electric IT Business India Pvt. Ltd.",
@@ -342,10 +388,10 @@
         "currency": "USD",
         "invoice_total": 7287.03,
         "net_realisable_amount": "",
-        "tax_amount": "",
-        "tax_rate": "",
+        "tax_amount": "null",
+        "tax_rate": "null",
         "payment_terms": "AMS 75 days",
-        "country_of_origin": "TAIWAN",
+        "country_of_origin": "null",
         "country_of_destination": "IN",
         "transit_country": "",
         "port_of_loading": "Changzhou,CN",
@@ -471,7 +517,30 @@
         "valid": true,
         "status": "VALID",
         "errors": [],
-        "warnings": []
+        "warnings": [
+          {
+            "rule": "FORMAT_TYPE",
+            "status": "WARNING",
+            "message": "ad_code 'null' doesn't match the expected 14-digit AD Code shape.",
+            "item": null,
+            "field": "ad_code",
+            "expected": null,
+            "actual": "null",
+            "difference": null,
+            "retryable": false
+          },
+          {
+            "rule": "FORMAT_TYPE",
+            "status": "WARNING",
+            "message": "iec_number 'null' isn't the usual 10-character IEC shape.",
+            "item": null,
+            "field": "iec_number",
+            "expected": null,
+            "actual": "null",
+            "difference": null,
+            "retryable": false
+          }
+        ]
       }
     }
   ],
@@ -488,7 +557,74 @@
     "valid": true,
     "status": "VALID",
     "errors": [],
-    "warnings": []
+    "warnings": [
+      {
+        "rule": "FORMAT_TYPE",
+        "status": "WARNING",
+        "message": "ad_code 'null' doesn't match the expected 14-digit AD Code shape.",
+        "item": null,
+        "field": "ad_code",
+        "expected": null,
+        "actual": "null",
+        "difference": null,
+        "retryable": false
+      },
+      {
+        "rule": "FORMAT_TYPE",
+        "status": "WARNING",
+        "message": "iec_number 'null' isn't the usual 10-character IEC shape.",
+        "item": null,
+        "field": "iec_number",
+        "expected": null,
+        "actual": "null",
+        "difference": null,
+        "retryable": false
+      },
+      {
+        "rule": "FORMAT_TYPE",
+        "status": "WARNING",
+        "message": "ad_code 'null' doesn't match the expected 14-digit AD Code shape.",
+        "item": null,
+        "field": "ad_code",
+        "expected": null,
+        "actual": "null",
+        "difference": null,
+        "retryable": false
+      },
+      {
+        "rule": "FORMAT_TYPE",
+        "status": "WARNING",
+        "message": "iec_number 'null' isn't the usual 10-character IEC shape.",
+        "item": null,
+        "field": "iec_number",
+        "expected": null,
+        "actual": "null",
+        "difference": null,
+        "retryable": false
+      },
+      {
+        "rule": "FORMAT_TYPE",
+        "status": "WARNING",
+        "message": "ad_code 'null' doesn't match the expected 14-digit AD Code shape.",
+        "item": null,
+        "field": "ad_code",
+        "expected": null,
+        "actual": "null",
+        "difference": null,
+        "retryable": false
+      },
+      {
+        "rule": "FORMAT_TYPE",
+        "status": "WARNING",
+        "message": "iec_number 'null' isn't the usual 10-character IEC shape.",
+        "item": null,
+        "field": "iec_number",
+        "expected": null,
+        "actual": "null",
+        "difference": null,
+        "retryable": false
+      }
+    ]
   },
   "attempts": 1,
   "extraction_status": "validated"
