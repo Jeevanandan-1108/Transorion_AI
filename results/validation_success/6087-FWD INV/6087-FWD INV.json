@@ -34,9 +34,17 @@
     },
     "document_types": [
       "commercial",
+<<<<<<< HEAD
       "no_commercial_value"
     ],
     "reason": "Page 1 contains a tax/export invoice with an invoice number and detailed goods; qualifies as an invoice.",
+=======
+      "tax",
+      "proforma",
+      "no_commercial_value"
+    ],
+    "reason": "Page contains a TAX INVOICE with detailed goods, totals, and terms.",
+>>>>>>> d1fe99088da1518aa452cfa9e681855c8fe76f88
     "model": "gpt-5-nano",
     "error": null
   },
@@ -46,6 +54,7 @@
   "models_used": [
     "gpt-4o-mini"
   ],
+<<<<<<< HEAD
   "extraction_time_seconds": 39.46,
   "token_usage": {
     "input_tokens": 19929,
@@ -54,6 +63,16 @@
     "total_tokens": 21950,
     "cost_usd": 0.003942,
     "cost_inr": 0.3798
+=======
+  "extraction_time_seconds": 23.9,
+  "token_usage": {
+    "input_tokens": 11727,
+    "cached_input_tokens": 8320,
+    "output_tokens": 1912,
+    "total_tokens": 21959,
+    "cost_usd": 0.003268,
+    "cost_inr": 0.3148
+>>>>>>> d1fe99088da1518aa452cfa9e681855c8fe76f88
   },
   "header": {
     "invoice_number": "6087-FWD",
@@ -106,7 +125,11 @@
         ],
         "part_number": "2604-610",
         "model_or_type": "Officer 1 New U",
+<<<<<<< HEAD
         "order_number": "Ct No:35.115-15.04.26",
+=======
+        "order_number": "",
+>>>>>>> d1fe99088da1518aa452cfa9e681855c8fe76f88
         "line_total": 5880.0
       },
       {
@@ -127,7 +150,11 @@
         ],
         "part_number": "2604-611",
         "model_or_type": "Officer 2 New U",
+<<<<<<< HEAD
         "order_number": "Ct No:35.115-15.04.26",
+=======
+        "order_number": "",
+>>>>>>> d1fe99088da1518aa452cfa9e681855c8fe76f88
         "line_total": 9625.0
       },
       {
@@ -148,7 +175,11 @@
         ],
         "part_number": "2606-600",
         "model_or_type": "FA 780 Carbon",
+<<<<<<< HEAD
         "order_number": "Ct No:35.115-15.04.26",
+=======
+        "order_number": "",
+>>>>>>> d1fe99088da1518aa452cfa9e681855c8fe76f88
         "line_total": 5194.0
       },
       {
@@ -169,7 +200,11 @@
         ],
         "part_number": "2604-601",
         "model_or_type": "Toe-Lasted-XB",
+<<<<<<< HEAD
         "order_number": "Ct No:35.115-15.04.26",
+=======
+        "order_number": "",
+>>>>>>> d1fe99088da1518aa452cfa9e681855c8fe76f88
         "line_total": 3808.0
       },
       {
@@ -190,7 +225,11 @@
         ],
         "part_number": "2604-602",
         "model_or_type": "Toe-Lasted-NB",
+<<<<<<< HEAD
         "order_number": "Ct No:35.115-15.04.26",
+=======
+        "order_number": "",
+>>>>>>> d1fe99088da1518aa452cfa9e681855c8fe76f88
         "line_total": 8720.0
       },
       {
@@ -211,7 +250,11 @@
         ],
         "part_number": "2604-603",
         "model_or_type": "Toe-Lasted-NB",
+<<<<<<< HEAD
         "order_number": "Ct No:35.115-15.04.26",
+=======
+        "order_number": "",
+>>>>>>> d1fe99088da1518aa452cfa9e681855c8fe76f88
         "line_total": 3192.0
       },
       {
@@ -232,7 +275,11 @@
         ],
         "part_number": "35.149",
         "model_or_type": "NF Vitality 2016",
+<<<<<<< HEAD
         "order_number": "Ct No:35.149-19.05.26",
+=======
+        "order_number": "",
+>>>>>>> d1fe99088da1518aa452cfa9e681855c8fe76f88
         "line_total": 5962.5
       },
       {

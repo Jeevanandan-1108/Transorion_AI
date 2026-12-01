@@ -1,0 +1,91 @@
+{
+  "job_id": 787,
+  "is_invoice": true,
+  "source_file": "26U2-03012.pdf",
+  "shipment_type": "import",
+  "detection": null,
+  "extraction_method": "docling",
+  "ocr_time_seconds": 37.99,
+  "scan_quality": {
+    "skew_deg": 0.0,
+    "skew_ok": true,
+    "clipped_edges": [],
+    "clipped": false,
+    "valid": true,
+    "reasons": [],
+    "n_lines_used": 107
+  },
+  "invoice_doc_type": "invoice",
+  "model": "gpt-5-nano",
+  "complexity": "simple",
+  "models_used": [
+    "gpt-5-nano"
+  ],
+  "extraction_time_seconds": 85.1,
+  "token_usage": {
+    "input_tokens": 6602,
+    "cached_input_tokens": 3072,
+    "output_tokens": 6679,
+    "total_tokens": 16353,
+    "cost_usd": 0.003017,
+    "cost_inr": 0.2907
+  },
+  "header": {
+    "invoice_number": "26U2-03012",
+    "invoice_date": "2026-07-13",
+    "supplier_name": "UNIQUE PUNCH SYSTEMS PVT.LTD., Unit-2",
+    "supplier_address": "Sy No: 160-163, NH-75, Mallarabanavadi, Nelamangala, Bengaluru Rural-562123",
+    "supplier_tax_id": "29AAACU2508A1ZT",
+    "buyer_name": "",
+    "buyer_address": "",
+    "consignee_name": "Lam Research Mfg Korea LLC",
+    "consignee_address": "166-1 Songsan-ri, Yanggam-myeon, HWASEONG-SI, GYEONGGI-DO, 18628 SOUTH KOREA",
+    "currency": "USD",
+    "invoice_total": 2153,
+    "net_realisable_amount": "",
+    "tax_amount": "",
+    "tax_rate": "",
+    "payment_terms": "60 Days",
+    "country_of_origin": "IN",
+    "country_of_destination": "SOUTH KOREA",
+    "transit_country": "",
+    "port_of_loading": "",
+    "port_of_discharge": "",
+    "export_type_status": "LUT",
+    "reward_scheme_claim": "Y",
+    "state_code": "29",
+    "district_code": "",
+    "ad_code": "0003024-8400161",
+    "iec_number": "0794005144",
+    "total_packages": "",
+    "gross_weight": "",
+    "net_weight": ""
+  },
+  "sheets": {
+    "BOE": [
+      {
+        "SL_No": 1,
+        "Item_RITC": "84861000",
+        "Item_Desc1": "BRKT,INTERFACE,DISCONN HTS Code 8302499900",
+        "Item_Country_Org": "",
+        "Item_Qty": 100.0,
+        "Item_Unit": "NOS",
+        "Item_Unit_Price": 21.53,
+        "Qty_Tariff": 100.0,
+        "Manufacturer": "",
+        "part_number": "714-249920-006",
+        "model_or_type": "",
+        "order_number": "4503446555"
+      }
+    ]
+  },
+  "warnings": [],
+  "validation": {
+    "valid": true,
+    "status": "VALID",
+    "errors": [],
+    "warnings": []
+  },
+  "attempts": 1,
+  "extraction_status": "validated"
+}

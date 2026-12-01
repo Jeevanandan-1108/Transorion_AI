@@ -1,5 +1,4 @@
 {
-  "job_id": 12345,
   "is_invoice": true,
   "source_file": "6088-CFWD INV.pdf",
   "shipment_type": "export",
@@ -34,10 +33,9 @@
     },
     "document_types": [
       "commercial",
-      "no_commercial_value",
       "proforma"
     ],
-    "reason": "Page contains a tax/export invoice with itemized goods and totals.",
+    "reason": "Single-page document labeled TAX INVOICE with invoice header and itemized totals.",
     "model": "gpt-5-nano",
     "error": null
   },
@@ -47,14 +45,14 @@
   "models_used": [
     "gpt-4o-mini"
   ],
-  "extraction_time_seconds": 15.03,
+  "extraction_time_seconds": 18.09,
   "token_usage": {
-    "input_tokens": 17888,
-    "cached_input_tokens": 0,
-    "output_tokens": 1217,
-    "total_tokens": 19105,
-    "cost_usd": 0.003183,
-    "cost_inr": 0.3066
+    "input_tokens": 10127,
+    "cached_input_tokens": 8320,
+    "output_tokens": 1294,
+    "total_tokens": 19741,
+    "cost_usd": 0.002695,
+    "cost_inr": 0.2597
   },
   "header": {
     "invoice_number": "6088-CFWD",
@@ -62,14 +60,14 @@
     "supplier_name": "HABEEB TANNING COMPANY",
     "supplier_address": "3/2, JAMALIA NAGAR, PERAMBUR HIGH ROAD, CHENNAI-600 012. INDIA.",
     "supplier_tax_id": "33AAAFH0373B1Z6",
-    "buyer_name": "LOUIS STEITZ SECURA GMBH + CO. KG",
+    "buyer_name": "LOUIS STEITZ SECURA GMBH + CO. KG,",
     "buyer_address": "LIEFERWERK KIRCHHEIMBOLANDEN, SCHAFTELAGER, VORSTADT 40, 67292 KIRCHHEIMBOLANDEN, GERMANY",
-    "consignee_name": "LOUIS STEITZ SECURA GMBH + CO. KG",
+    "consignee_name": "LOUIS STEITZ SECURA GMBH + CO. KG,",
     "consignee_address": "LIEFERWERK KIRCHHEIMBOLANDEN, SCHAFTELAGER, VORSTADT 40, 67292 KIRCHHEIMBOLANDEN, GERMANY",
     "currency": "EUR",
     "invoice_total": 96383.06,
     "net_realisable_amount": "",
-    "tax_amount": 1828579,
+    "tax_amount": "",
     "tax_rate": "18.00%",
     "payment_terms": "100% ADVANCE BY T.T. REMITTANCE",
     "country_of_origin": "IN",
@@ -83,7 +81,7 @@
     "district_code": "",
     "ad_code": "",
     "iec_number": "",
-    "total_packages": "",
+    "total_packages": 104,
     "gross_weight": "1446 KGS",
     "net_weight": "1238 KGS"
   },
@@ -103,11 +101,14 @@
         "ItmIGSTstatus": "",
         "Qty Tariff": 500.0,
         "part_numbers": [
-          "2508 - 401",
-          "Fire Fighter III GTX CP2"
+          "Fire Fighter III GTX CP2",
+          "CT NO.34.921",
+          "35.119/21.04.26",
+          "35.144"
         ],
+        "part_number": "Fire Fighter III GTX CP2",
         "model_or_type": "",
-        "order_number": "",
+        "order_number": "CT NO.34.921/19.08.2025, 35.119/21.04.26, 35.144/08.05.2026",
         "line_total": 48975.0
       },
       {
@@ -124,11 +125,14 @@
         "ItmIGSTstatus": "",
         "Qty Tariff": 710.0,
         "part_numbers": [
-          "2604 - 419",
-          "VX 7620 GTX BOA OFD"
+          "VX 7620 GTX BOA OFD",
+          "CT NO.34.921",
+          "35.119/21.04.26",
+          "35.144"
         ],
+        "part_number": "VX 7620 GTX BOA OFD",
         "model_or_type": "",
-        "order_number": "",
+        "order_number": "CT NO.34.921/19.08.2025, 35.119/21.04.26, 35.144/08.05.2026",
         "line_total": 33263.5
       },
       {
@@ -145,17 +149,30 @@
         "ItmIGSTstatus": "",
         "Qty Tariff": 300.0,
         "part_numbers": [
-          "2605 - 404",
-          "Oslo 3.0 GTX Carbon U"
+          "Oslo 3.0 GTX Carbon U",
+          "CT NO.34.921",
+          "35.119/21.04.26",
+          "35.144"
         ],
+        "part_number": "Oslo 3.0 GTX Carbon U",
         "model_or_type": "",
-        "order_number": "",
+        "order_number": "CT NO.34.921/19.08.2025, 35.119/21.04.26, 35.144/08.05.2026",
         "line_total": 10500.0
       }
     ],
     "DRAWBACK": []
   },
-  "warnings": [],
+  "warnings": [
+    "[line_items][row 1] part_numbers: appended the order number 'CT NO.34.921/19.08.2025, 35.119/21.04.26, 35.144/08.05.2026' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 1] part_numbers: dropped ['2508 - 401'] (PO / order number, not a part number).",
+    "[line_items][row 1] part_numbers: added ['CT NO.34.921', '35.119/21.04.26', '35.144'] from the item table's part-number column(s).",
+    "[line_items][row 2] part_numbers: appended the order number 'CT NO.34.921/19.08.2025, 35.119/21.04.26, 35.144/08.05.2026' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 2] part_numbers: dropped ['2604 - 419'] (PO / order number, not a part number).",
+    "[line_items][row 2] part_numbers: added ['CT NO.34.921', '35.119/21.04.26', '35.144'] from the item table's part-number column(s).",
+    "[line_items][row 3] part_numbers: appended the order number 'CT NO.34.921/19.08.2025, 35.119/21.04.26, 35.144/08.05.2026' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 3] part_numbers: dropped ['2605 - 404'] (PO / order number, not a part number).",
+    "[line_items][row 3] part_numbers: added ['CT NO.34.921', '35.119/21.04.26', '35.144'] from the item table's part-number column(s)."
+  ],
   "validation": {
     "valid": true,
     "status": "VALID",

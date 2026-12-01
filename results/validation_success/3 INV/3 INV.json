@@ -1,5 +1,5 @@
 {
-  "job_id": 123,
+  "job_id": 656,
   "is_invoice": true,
   "source_file": "3 INV.PDF",
   "shipment_type": "import",
@@ -45,9 +45,10 @@
       "9": "packing_list"
     },
     "document_types": [
-      "invoice"
+      "invoice",
+      "packing_list"
     ],
-    "reason": "Multiple pages include invoice entries with numbers and totals; packing list pages follow as shipment packing lists.",
+    "reason": "Multiple pages contain invoice data (including totals) and packing list sections; at least one page is an invoice.",
     "model": "gpt-5-nano",
     "error": null
   },
@@ -63,14 +64,14 @@
   "models_used": [
     "gpt-4o-mini"
   ],
-  "extraction_time_seconds": 32.97,
+  "extraction_time_seconds": 32.84,
   "token_usage": {
-    "input_tokens": 35187,
-    "cached_input_tokens": 7936,
-    "output_tokens": 2838,
-    "total_tokens": 45961,
-    "cost_usd": 0.00677,
-    "cost_inr": 0.6522
+    "input_tokens": 38912,
+    "cached_input_tokens": 5888,
+    "output_tokens": 2941,
+    "total_tokens": 47741,
+    "cost_usd": 0.007234,
+    "cost_inr": 0.697
   },
   "invoices": [
     {
@@ -92,16 +93,16 @@
         "payment_terms": "AMS 75 days",
         "country_of_origin": "null",
         "country_of_destination": "IN",
-        "transit_country": "null",
+        "transit_country": "",
         "port_of_loading": "Changzhou,CN",
-        "port_of_discharge": "India",
-        "export_type_status": "null",
+        "port_of_discharge": "To India",
+        "export_type_status": "",
         "reward_scheme_claim": "N",
-        "state_code": "null",
-        "district_code": "null",
-        "ad_code": "null",
-        "iec_number": "null",
-        "total_packages": 6,
+        "state_code": "",
+        "district_code": "",
+        "ad_code": "",
+        "iec_number": "",
+        "total_packages": "6 / 6 / 6",
         "gross_weight": "",
         "net_weight": ""
       },
@@ -111,16 +112,17 @@
             "SL_No": "1",
             "Item_RITC": "",
             "Item_Desc1": "CPTC  Thermistor(RoHS)",
-            "Item_Country_Org": "null",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 9600.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.155,
             "Qty_Tariff": 9600.0,
-            "Manufacturer": "THINKING",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "PPL16500NA1B4Y63",
               "160-0006B-Z"
             ],
+            "part_number": "PPL16500NA1B4Y63",
             "model_or_type": "",
             "order_number": "930247645-22",
             "line_total": 1488.0
@@ -128,13 +130,12 @@
         ]
       },
       "warnings": [
-        "[line_items][row 1] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
-        "[line_items][row 2] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-        "[line_items][row 3] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-        "[line_items][row 4] part_numbers: dropped ['930256499'] (PO / order number, not a part number).",
-        "[line_items][row 5] part_numbers: dropped ['930247645-25'] (PO / order number, not a part number).",
-        "[line_items][row 6] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-        "[line_items][row 7] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number)."
+        "[line_items][row 8] part_numbers: appended the order number '930247645-18' as an extra masters-lookup candidate (only one part code on this row).",
+        "[line_items][row 9] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 10] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 11] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 12] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 13] part_numbers: dropped ['930247645-21'] (PO / order number, not a part number)."
       ],
       "validation": {
         "valid": true,
@@ -185,16 +186,16 @@
         "payment_terms": "AMS 75 days",
         "country_of_origin": "null",
         "country_of_destination": "IN",
-        "transit_country": "null",
+        "transit_country": "",
         "port_of_loading": "Changzhou,CN",
-        "port_of_discharge": "India",
-        "export_type_status": "null",
+        "port_of_discharge": "To India",
+        "export_type_status": "",
         "reward_scheme_claim": "N",
-        "state_code": "null",
-        "district_code": "null",
-        "ad_code": "null",
-        "iec_number": "null",
-        "total_packages": 6,
+        "state_code": "",
+        "district_code": "",
+        "ad_code": "",
+        "iec_number": "",
+        "total_packages": "6 / 6 / 6",
         "gross_weight": "",
         "net_weight": ""
       },
@@ -204,16 +205,17 @@
             "SL_No": "1",
             "Item_RITC": "",
             "Item_Desc1": "Gas Discharge Tube(RoHS+HF)",
-            "Item_Country_Org": "null",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 900.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.121,
             "Qty_Tariff": 900.0,
-            "Manufacturer": "THINKING",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "GD82R400AB",
               "TME40210"
             ],
+            "part_number": "GD82R400AB",
             "model_or_type": "",
             "order_number": "930247645-18",
             "line_total": 108.9
@@ -222,16 +224,17 @@
             "SL_No": "2",
             "Item_RITC": "",
             "Item_Desc1": "NTC Thermistor(RoHS+HF)",
-            "Item_Country_Org": "null",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 1600.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.0614,
             "Qty_Tariff": 1600.0,
-            "Manufacturer": "",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "SCK10054MFY",
               "TME07512"
             ],
+            "part_number": "SCK10054MFY",
             "model_or_type": "",
             "order_number": "930247645-18",
             "line_total": 98.24
@@ -240,16 +243,17 @@
             "SL_No": "3",
             "Item_RITC": "",
             "Item_Desc1": "NTC Thermistor(RoHS+HF)",
-            "Item_Country_Org": "null",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 726.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.21,
             "Qty_Tariff": 726.0,
-            "Manufacturer": "",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "SCK20100MFBY-S",
               "JPT73275"
             ],
+            "part_number": "SCK20100MFBY-S",
             "model_or_type": "",
             "order_number": "930256499",
             "line_total": 152.46
@@ -258,16 +262,17 @@
             "SL_No": "4",
             "Item_RITC": "",
             "Item_Desc1": "NTC Thermistor(RoHS+HF)",
-            "Item_Country_Org": "null",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 1440.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.9264,
             "Qty_Tariff": 1440.0,
-            "Manufacturer": "",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "SCK25100MFBH",
               "160-00100-Z"
             ],
+            "part_number": "SCK25100MFBH",
             "model_or_type": "",
             "order_number": "930247645-25",
             "line_total": 1334.02
@@ -276,16 +281,17 @@
             "SL_No": "5",
             "Item_RITC": "",
             "Item_Desc1": "Zinc Oxide Varistor(RoHS+HF)",
-            "Item_Country_Org": "null",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 900.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.155,
             "Qty_Tariff": 900.0,
-            "Manufacturer": "",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "TVR20471KSU34W",
               "TME54094"
             ],
+            "part_number": "TVR20471KSU34W",
             "model_or_type": "",
             "order_number": "930247645-18",
             "line_total": 139.5
@@ -294,33 +300,36 @@
             "SL_No": "6",
             "Item_RITC": "",
             "Item_Desc1": "Zinc Oxide Varistor(RoHS+HF)",
-            "Item_Country_Org": "null",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 900.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.155,
             "Qty_Tariff": 900.0,
-            "Manufacturer": "",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "TVR20471KSU34W",
               "TME54094"
             ],
+            "part_number": "TVR20471KSU34W",
             "model_or_type": "",
             "order_number": "930247645-18",
             "line_total": 139.5
           },
           {
-            "SL_No": 7,
+            "SL_No": "7",
             "Item_RITC": "",
-            "Item_Desc1": "Zinc  Oxide  Varistor(RoHS+HF)",
-            "Item_Country_Org": "null",
+            "Item_Desc1": "Zinc Oxide Varistor(RoHS+HF)",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 900.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.155,
             "Qty_Tariff": 900.0,
-            "Manufacturer": "THINKING",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
-              "TVR20471KSU34W"
+              "TVR20471KSU34W",
+              "930247645-18"
             ],
+            "part_number": "TVR20471KSU34W",
             "model_or_type": "",
             "order_number": "930247645-18",
             "line_total": 139.5
@@ -328,13 +337,12 @@
         ]
       },
       "warnings": [
-        "[line_items][row 1] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
-        "[line_items][row 2] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-        "[line_items][row 3] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-        "[line_items][row 4] part_numbers: dropped ['930256499'] (PO / order number, not a part number).",
-        "[line_items][row 5] part_numbers: dropped ['930247645-25'] (PO / order number, not a part number).",
-        "[line_items][row 6] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-        "[line_items][row 7] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number)."
+        "[line_items][row 8] part_numbers: appended the order number '930247645-18' as an extra masters-lookup candidate (only one part code on this row).",
+        "[line_items][row 9] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 10] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 11] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 12] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 13] part_numbers: dropped ['930247645-21'] (PO / order number, not a part number)."
       ],
       "validation": {
         "valid": true,
@@ -385,107 +393,112 @@
         "payment_terms": "AMS 75 days",
         "country_of_origin": "null",
         "country_of_destination": "IN",
-        "transit_country": "null",
+        "transit_country": "",
         "port_of_loading": "Changzhou,CN",
-        "port_of_discharge": "India",
-        "export_type_status": "null",
+        "port_of_discharge": "To India",
+        "export_type_status": "",
         "reward_scheme_claim": "N",
-        "state_code": "null",
-        "district_code": "null",
-        "ad_code": "null",
-        "iec_number": "null",
-        "total_packages": 6,
+        "state_code": "",
+        "district_code": "",
+        "ad_code": "",
+        "iec_number": "",
+        "total_packages": "6 / 6 / 6",
         "gross_weight": "",
         "net_weight": ""
       },
       "sheets": {
         "BOE": [
           {
-            "SL_No": 1,
+            "SL_No": "1",
             "Item_RITC": "",
-            "Item_Desc1": "CPTC  Thermistor(RoHS)",
-            "Item_Country_Org": "null",
+            "Item_Desc1": "CPTC Thermistor(RoHS)",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 9600.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.155,
             "Qty_Tariff": 9600.0,
-            "Manufacturer": "THINKING",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "PPL16500NA1B4Y63",
               "160-0006B-Z"
             ],
+            "part_number": "PPL16500NA1B4Y63",
             "model_or_type": "",
             "order_number": "930247645-22",
-            "line_total": 1488.0
+            "line_total": 1488
           },
           {
-            "SL_No": 2,
+            "SL_No": "2",
             "Item_RITC": "",
-            "Item_Desc1": "CPTC  Thermistor(RoHS)",
-            "Item_Country_Org": "null",
+            "Item_Desc1": "CPTC Thermistor(RoHS)",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 9600.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.155,
             "Qty_Tariff": 9600.0,
-            "Manufacturer": "",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "PPL16500NA1B4Y63",
               "160-0006B-Z"
             ],
+            "part_number": "PPL16500NA1B4Y63",
             "model_or_type": "",
             "order_number": "930247645-22",
-            "line_total": 1488.0
+            "line_total": 1488
           },
           {
-            "SL_No": 3,
+            "SL_No": "3",
             "Item_RITC": "",
-            "Item_Desc1": "CPTC  Thermistor(RoHS)",
-            "Item_Country_Org": "null",
+            "Item_Desc1": "CPTC Thermistor(RoHS)",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 9600.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.155,
             "Qty_Tariff": 9600.0,
-            "Manufacturer": "",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "PPL16500NA1B4Y63",
               "160-0006B-Z"
             ],
+            "part_number": "PPL16500NA1B4Y63",
             "model_or_type": "",
             "order_number": "930247645-22",
-            "line_total": 1488.0
+            "line_total": 1488
           },
           {
-            "SL_No": 4,
+            "SL_No": "4",
             "Item_RITC": "",
-            "Item_Desc1": "CPTC  Thermistor(RoHS)",
-            "Item_Country_Org": "null",
+            "Item_Desc1": "CPTC Thermistor(RoHS)",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 1000.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.155,
             "Qty_Tariff": 1000.0,
-            "Manufacturer": "",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "PPL16500NA1B4Y63",
               "160-0006B-Z"
             ],
+            "part_number": "PPL16500NA1B4Y63",
             "model_or_type": "",
             "order_number": "930247645-22",
-            "line_total": 155.0
+            "line_total": 155
           },
           {
-            "SL_No": 5,
+            "SL_No": "5",
             "Item_RITC": "",
-            "Item_Desc1": "NTC  Thermistor(RoHS+HF)",
-            "Item_Country_Org": "null",
+            "Item_Desc1": "NTC Thermistor(RoHS+HF)",
+            "Item_Country_Org": "TAIWAN",
             "Item_Qty": 2880.0,
             "Item_Unit": "PCS",
             "Item_Unit_Price": 0.9264,
             "Qty_Tariff": 2880.0,
-            "Manufacturer": "",
+            "Manufacturer": "THINKING ELECTRONIC INDUSTRIAL CO.,LTD.",
             "part_numbers": [
               "SCK25100MFBH",
               "160-00100-Z"
             ],
+            "part_number": "SCK25100MFBH",
             "model_or_type": "",
             "order_number": "930247645-21",
             "line_total": 2668.03
@@ -493,13 +506,12 @@
         ]
       },
       "warnings": [
-        "[line_items][row 1] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
-        "[line_items][row 2] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-        "[line_items][row 3] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-        "[line_items][row 4] part_numbers: dropped ['930256499'] (PO / order number, not a part number).",
-        "[line_items][row 5] part_numbers: dropped ['930247645-25'] (PO / order number, not a part number).",
-        "[line_items][row 6] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-        "[line_items][row 7] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number)."
+        "[line_items][row 8] part_numbers: appended the order number '930247645-18' as an extra masters-lookup candidate (only one part code on this row).",
+        "[line_items][row 9] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 10] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 11] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 12] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+        "[line_items][row 13] part_numbers: dropped ['930247645-21'] (PO / order number, not a part number)."
       ],
       "validation": {
         "valid": true,
@@ -534,13 +546,12 @@
   ],
   "warnings": [
     "line items read from pages 1-5 only; skipped page(s) 6 (packing list), 7 (packing list), 8 (packing list), 9 (packing list)",
-    "[line_items][row 1] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
-    "[line_items][row 2] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-    "[line_items][row 3] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-    "[line_items][row 4] part_numbers: dropped ['930256499'] (PO / order number, not a part number).",
-    "[line_items][row 5] part_numbers: dropped ['930247645-25'] (PO / order number, not a part number).",
-    "[line_items][row 6] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number).",
-    "[line_items][row 7] part_numbers: dropped ['930247645-18'] (PO / order number, not a part number)."
+    "[line_items][row 8] part_numbers: appended the order number '930247645-18' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 9] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+    "[line_items][row 10] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+    "[line_items][row 11] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+    "[line_items][row 12] part_numbers: dropped ['930247645-22'] (PO / order number, not a part number).",
+    "[line_items][row 13] part_numbers: dropped ['930247645-21'] (PO / order number, not a part number)."
   ],
   "validation": {
     "valid": true,
