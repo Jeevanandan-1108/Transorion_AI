@@ -1,0 +1,435 @@
+{
+  "is_invoice": true,
+  "source_file": "IN2604006723.pdf",
+  "shipment_type": "export",
+  "detection": {
+    "export_score": 4,
+    "import_score": 0,
+    "signal": "keyword"
+  },
+  "extraction_method": "docling",
+  "ocr_time_seconds": 282.28,
+  "scan_quality": {
+    "skew_deg": 0.0,
+    "skew_ok": true,
+    "clipped_edges": [],
+    "clipped": false,
+    "valid": true,
+    "reasons": [],
+    "n_lines_used": 404,
+    "page_count": 8,
+    "checked_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "bad_pages": []
+  },
+  "invoice_doc_type": "commercial invoice",
+  "invoice_check": {
+    "contains_invoice": true,
+    "readable": true,
+    "invoice_pages": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "page_types": {
+      "1": "invoice",
+      "2": "invoice",
+      "3": "invoice",
+      "4": "invoice",
+      "5": "invoice",
+      "6": "packing_list",
+      "7": "packing_list",
+      "8": "packing_list"
+    },
+    "document_types": [
+      "invoice",
+      "delivery_note"
+    ],
+    "reason": "Page 1 clearly shows EXPORT INVOICE and multiple invoice lines across pages.",
+    "model": "gpt-5-nano",
+    "error": null
+  },
+  "item_pages": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "model": "gpt-4o-mini",
+  "complexity": "complex",
+  "models_used": [
+    "gpt-4o-mini",
+    "gpt-4o-mini"
+  ],
+  "extraction_time_seconds": 358.9,
+  "token_usage": {
+    "input_tokens": 47497,
+    "cached_input_tokens": 23296,
+    "output_tokens": 5735,
+    "total_tokens": 76528,
+    "cost_usd": 0.011557,
+    "cost_inr": 1.1135
+  },
+  "header": {
+    "invoice_number": "IN2604006723",
+    "invoice_date": "2026-07-02",
+    "supplier_name": "CERATIZIT India Pvt. Ltd.",
+    "supplier_address": "Plot 124/A, Bommasandra Industrial Area, Anekal Taluk IN-Bengaluru 560099 India",
+    "supplier_tax_id": "29AACCC2210P1ZN",
+    "buyer_name": "CERATIZIT Balzheim GmbH &Co.KG.",
+    "buyer_address": "Carl-Otto-Weg 21 88481BALZHEIM-N/D GERMANY",
+    "consignee_name": "CERATIZIT Balzheim GmbH &Co.KG.",
+    "consignee_address": "Carl-Otto-Weg 21 88481BALZHEIM-N/D DEUTSCHLAND",
+    "currency": "EUR",
+    "invoice_total": 17300.15,
+    "net_realisable_amount": "",
+    "tax_amount": "",
+    "tax_rate": "",
+    "payment_terms": "60 days net from invoice date",
+    "country_of_origin": "IN",
+    "country_of_destination": "",
+    "transit_country": "",
+    "port_of_loading": "",
+    "port_of_discharge": "",
+    "export_type_status": "",
+    "reward_scheme_claim": "Y",
+    "state_code": "29",
+    "district_code": "",
+    "ad_code": "",
+    "iec_number": "",
+    "total_packages": "",
+    "gross_weight": "",
+    "net_weight": ""
+  },
+  "sheets": {
+    "ITEM": [
+      {
+        "Item_Ser_No": 110,
+        "Item_RITC": "82090090",
+        "Item_Desc": "drilling solid carbide tools solid carbi",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "4.34 EUR",
+        "Item_Qty": 100.0,
+        "Item_Unit_Price": 4.34,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 100.0,
+        "part_numbers": [
+          "W0118022200P",
+          "GHW:1A0118-02200.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118022200P",
+        "model_or_type": "B270",
+        "order_number": "1089163860 / 110",
+        "line_total": 434.0
+      },
+      {
+        "Item_Ser_No": 200,
+        "Item_RITC": "82071900",
+        "Item_Desc": "drilling solid carbide tools solid carbi",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "7.95 EUR",
+        "Item_Qty": 170.0,
+        "Item_Unit_Price": 7.95,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 170.0,
+        "part_numbers": [
+          "W0118038200P",
+          "GHW:1A0118-03800.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118038200P",
+        "model_or_type": "B270",
+        "order_number": "1089163860 / 200",
+        "line_total": 1351.5
+      },
+      {
+        "Item_Ser_No": 210,
+        "Item_RITC": "82071900",
+        "Item_Desc": "drilling solid carbide tools solid carbi",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "4.98 EUR",
+        "Item_Qty": 10.0,
+        "Item_Unit_Price": 4.98,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 10.0,
+        "part_numbers": [
+          "W0118014200P",
+          "GHW:1A0118-01400.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118014200P",
+        "model_or_type": "B270",
+        "order_number": "1089163860 / 210",
+        "line_total": 49.8
+      },
+      {
+        "Item_Ser_No": 220,
+        "Item_RITC": "82071900",
+        "Item_Desc": "drilling solid carbide tools solid carbi",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "5.89 EUR",
+        "Item_Qty": 255.0,
+        "Item_Unit_Price": 5.89,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 255.0,
+        "part_numbers": [
+          "W0118029200P",
+          "GHW:1A0118-02900.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118029200P",
+        "model_or_type": "B270",
+        "order_number": "1089163860 / 220",
+        "line_total": 117.8
+      },
+      {
+        "Item_Ser_No": 230,
+        "Item_RITC": "82071900",
+        "Item_Desc": "drilling solid carbide tools solid carbi",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "6.18 EUR",
+        "Item_Qty": 20.0,
+        "Item_Unit_Price": 6.18,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 20.0,
+        "part_numbers": [
+          "W0118031200P",
+          "GHW:1A0118-03100.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118031200P",
+        "model_or_type": "B270",
+        "order_number": "1089163860 / 230",
+        "line_total": 117.8
+      },
+      {
+        "Item_Ser_No": 240,
+        "Item_RITC": "82071900",
+        "Item_Desc": "drilling solid carbide tools solid carbi",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "6.18 EUR",
+        "Item_Qty": 460.0,
+        "Item_Unit_Price": 6.18,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 460.0,
+        "part_numbers": [
+          "W0118033200P",
+          "GHW:1A0118-03300.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118033200P",
+        "model_or_type": "B270",
+        "order_number": "1089163860 / 240",
+        "line_total": 2842.8
+      },
+      {
+        "Item_Ser_No": 250,
+        "Item_RITC": "82071900",
+        "Item_Desc": "drilling solid carbide tools solid carbi",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "6.53 EUR",
+        "Item_Qty": 280.0,
+        "Item_Unit_Price": 6.53,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 280.0,
+        "part_numbers": [
+          "W0118034200P",
+          "GHW:1A0118-03400.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118034200P",
+        "model_or_type": "B270",
+        "order_number": "1089163860 / 190",
+        "line_total": 1828.4
+      },
+      {
+        "Item_Ser_No": 260,
+        "Item_RITC": "82071900",
+        "Item_Desc": "drilling solid carbide tools solid carbi",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "8.10 EUR",
+        "Item_Qty": 250.0,
+        "Item_Unit_Price": 8.1,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 250.0,
+        "part_numbers": [
+          "W0118040200P",
+          "GHW:1A0118-04000.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118040200P",
+        "model_or_type": "B270",
+        "order_number": "1089163860 / 210",
+        "line_total": 2025.0
+      },
+      {
+        "Item_Ser_No": 270,
+        "Item_RITC": "82071900",
+        "Item_Desc": "drilling solid carbide tools solid carbi",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "8.35 EUR",
+        "Item_Qty": 150.0,
+        "Item_Unit_Price": 8.35,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 150.0,
+        "part_numbers": [
+          "W0118041200P",
+          "GHW:1A0118-04100.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118041200P",
+        "model_or_type": "B270",
+        "order_number": "1089163860 / 220",
+        "line_total": 1252.5
+      },
+      {
+        "Item_Ser_No": 280,
+        "Item_RITC": "82071900",
+        "Item_Desc": "drilling solid carbide tools solid carbi",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "9.13 EUR",
+        "Item_Qty": 145.0,
+        "Item_Unit_Price": 9.13,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 145.0,
+        "part_numbers": [
+          "W0118043200P",
+          "GHW:1A0118-04300.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118043200P",
+        "model_or_type": "B270",
+        "order_number": "1089163860 / 230",
+        "line_total": 1323.85
+      },
+      {
+        "Item_Ser_No": 290,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Drilling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "4.93 EUR",
+        "Item_Qty": 35.0,
+        "Item_Unit_Price": 4.93,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 35.0,
+        "part_numbers": [
+          "W0118006200P",
+          "GHW:1A0118-00600.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118006200P",
+        "model_or_type": "",
+        "order_number": "1089163860 / 10",
+        "line_total": 172.55
+      },
+      {
+        "Item_Ser_No": 300,
+        "Item_RITC": "82071900",
+        "Item_Desc": "drilling solid carbide tools solid carbi",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "4.21 EUR",
+        "Item_Qty": 500.0,
+        "Item_Unit_Price": 4.21,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 500.0,
+        "part_numbers": [
+          "W0118020200P",
+          "GHW:1A0118-02000.h7.3XD.118.R02.B270"
+        ],
+        "part_number": "W0118020200P",
+        "model_or_type": "",
+        "order_number": "1089163860 / 90",
+        "line_total": 2105.0
+      }
+    ],
+    "DRAWBACK": []
+  },
+  "warnings": [
+    "numbers use decimal commas (e.g. 742,50) -- read as decimal points",
+    "line items read from pages 1-5 only; skipped page(s) 6 (packing list), 7 (packing list), 8 (packing list)",
+    "[line_items][row 4] math discrepancy: Qty(255) * Price(5.89) = 1501.95 != Line Total(117.8)",
+    "[line_items][row 5] math discrepancy: Qty(20) * Price(6.18) = 123.6 != Line Total(117.8)",
+    "[ITEM][row 1] pydantic rejected unknown field ')(351.50, '",
+    "[ITEM][row 3] pydantic rejected unknown field ')72.80, '",
+    "[ITEM][row 5] pydantic rejected unknown field ')842.80, '"
+  ],
+  "validation": {
+    "valid": false,
+    "status": "INVALID",
+    "errors": [
+      {
+        "rule": "QTY_X_UNIT_PRICE",
+        "status": "ERROR",
+        "message": "Item 4: Quantity (255.0) x Unit Price (5.89) = 1501.95, but extracted line_total is 117.8 (difference 1384.15).",
+        "item": 4,
+        "field": "line_total",
+        "expected": 1501.95,
+        "actual": 117.8,
+        "difference": 1384.15,
+        "retryable": true
+      },
+      {
+        "rule": "QTY_X_UNIT_PRICE",
+        "status": "ERROR",
+        "message": "Item 5: Quantity (20.0) x Unit Price (6.18) = 123.60, but extracted line_total is 117.8 (difference 5.80).",
+        "item": 5,
+        "field": "line_total",
+        "expected": 123.6,
+        "actual": 117.8,
+        "difference": 5.8,
+        "retryable": true
+      },
+      {
+        "rule": "LINE_ITEMS_INCOMPLETE",
+        "status": "ERROR",
+        "message": "The invoice's printed total is 17300.15 but the 12 line item(s) extracted add up to only 13621.00 (3679.15 short): rows were probably skipped, or a line amount was misread. Extract EVERY row of the item table, from EVERY page -- a table that continues onto later pages is one table -- and copy each row's unit price and amount from the right columns. Do not invent rows or amounts.",
+        "item": null,
+        "field": "line_items",
+        "expected": 17300.15,
+        "actual": 13621.0,
+        "difference": 3679.15,
+        "retryable": true
+      }
+    ],
+    "warnings": []
+  },
+  "attempts": 2,
+  "extraction_status": "validation_failed"
+}

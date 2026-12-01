@@ -1,0 +1,141 @@
+{
+  "is_invoice": true,
+  "source_file": "GA2425194015.pdf",
+  "shipment_type": "export",
+  "detection": {
+    "export_score": 7,
+    "import_score": 3,
+    "signal": "both"
+  },
+  "extraction_method": "2d_layout_canvas",
+  "ocr_time_seconds": 0.0,
+  "scan_quality": {
+    "skew_deg": null,
+    "skew_ok": true,
+    "clipped_edges": [],
+    "clipped": false,
+    "valid": true,
+    "reasons": [],
+    "n_lines_used": 0,
+    "page_count": 2,
+    "checked_pages": [],
+    "bad_pages": []
+  },
+  "invoice_doc_type": "commercial invoice",
+  "invoice_check": {
+    "contains_invoice": true,
+    "readable": true,
+    "invoice_pages": [
+      1,
+      2
+    ],
+    "page_types": {
+      "1": "invoice",
+      "2": "invoice"
+    },
+    "document_types": [
+      "commercial",
+      "no_commercial_value"
+    ],
+    "reason": "Two-page export invoice present with invoice header and itemization.",
+    "model": "gpt-5-nano",
+    "error": null
+  },
+  "item_pages": null,
+  "model": "gpt-4o-mini",
+  "complexity": "complex",
+  "models_used": [
+    "gpt-4o-mini"
+  ],
+  "extraction_time_seconds": 15.22,
+  "token_usage": {
+    "input_tokens": 14033,
+    "cached_input_tokens": 8320,
+    "output_tokens": 717,
+    "total_tokens": 23070,
+    "cost_usd": 0.002857,
+    "cost_inr": 0.2752
+  },
+  "header": {
+    "invoice_number": "GA2425194015",
+    "invoice_date": "2026-07-31",
+    "supplier_name": "AMPHENOL ANDREW ANTENNAS INDIA PRIVATE LIMITED",
+    "supplier_address": "PLOT NO N-2,PHASE 4,PANVEL KOCHI KANYAKUMARI HWY\nVERNA INDUSTRIAL ESTATE, VERNA\nSOUTH GOA - 403722\nGOA\nINDIA",
+    "supplier_tax_id": "30ABBCA4961B1ZC",
+    "buyer_name": "OUTDOOR WIRELESS NETWORKS LLC",
+    "buyer_address": "4951 4951 LANGDON RD STE 100\nDALLAS TX 75241\nTEXAS UNITED STATES",
+    "consignee_name": "Outdoor Wireless Networks LLC",
+    "consignee_address": "C/O FedEx.\n4951 Langdon Road\nSuite 100\nDALLAS TX 75241\nTEXAS UNITED STATES",
+    "currency": "USD",
+    "invoice_total": 4091.21,
+    "net_realisable_amount": "",
+    "tax_amount": "",
+    "tax_rate": "",
+    "payment_terms": "Inter-entity - Due net 45 days",
+    "country_of_origin": "IN",
+    "country_of_destination": "",
+    "transit_country": "",
+    "port_of_loading": "INNSA1 (Nhava sheva port)",
+    "port_of_discharge": "HOUSTON",
+    "export_type_status": "LUT",
+    "reward_scheme_claim": "Y",
+    "state_code": "30",
+    "district_code": "552",
+    "ad_code": "",
+    "iec_number": "ABBCA4961B",
+    "total_packages": 1,
+    "gross_weight": "",
+    "net_weight": ""
+  },
+  "sheets": {
+    "ITEM": [
+      {
+        "Item_Ser_No": "10",
+        "Item_RITC": "90011000",
+        "Item_Desc": "48 SM, LC TO LC (UNIBOOT), 75M",
+        "Item_Unit1": "EA",
+        "Item_Unit2": "EA",
+        "PER": "255.70",
+        "Item_Qty": 16.0,
+        "Item_Unit_Price": 255.7,
+        "Itm_Source_Cntry": "INDIA",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 16.0,
+        "part_numbers": [
+          "RFFT-48SM-001-75M",
+          "990549862"
+        ],
+        "part_number": "RFFT-48SM-001-75M",
+        "model_or_type": "",
+        "order_number": "990549862",
+        "line_total": 4091.21
+      }
+    ],
+    "DRAWBACK": []
+  },
+  "warnings": [
+    "[line_items][row 1] part_numbers: appended the order number '990549862' as an extra masters-lookup candidate (only one part code on this row).",
+    "[line_items][row 1] part_numbers: added ['990549862'] from the item table's part-number column(s)."
+  ],
+  "validation": {
+    "valid": true,
+    "status": "VALID",
+    "errors": [],
+    "warnings": [
+      {
+        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
+        "status": "WARNING",
+        "message": "Item 1: country of origin 'INDIA' differs from header country_of_origin 'IN'.",
+        "item": 1,
+        "field": "Itm_Source_Cntry",
+        "expected": "IN",
+        "actual": "INDIA",
+        "difference": null,
+        "retryable": false
+      }
+    ]
+  },
+  "attempts": 1,
+  "extraction_status": "validated"
+}

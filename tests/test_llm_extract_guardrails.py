@@ -245,8 +245,23 @@ def test_partial_line_amounts_do_not_count_as_contradicting_the_total():
 
 
 def test_fob_guardrail_tolerates_a_combined_or_non_numeric_total():
+    # With no invoice_number to show this is genuinely two sub-invoices, the
+    # multi-currency-total repair resolves "4416.00 / 1472.00" to its first
+    # part before the FOB check ever sees it (no line items here to pick a
+    # better match by) -- the FOB guardrail then runs normally on that single
+    # number and, as in every other test here, leaves it untouched.
     text = "FOB Value: 5,000.00\n"
     header = {"invoice_total": "4416.00 / 1472.00", "currency": "USD"}
+    llm_extract.apply_header_guardrails(header, [], text)
+    assert header["invoice_total"] == 4416.0
+
+
+def test_fob_guardrail_tolerates_a_genuinely_combined_non_numeric_total():
+    # A REAL combined document (two invoice numbers) must still pass a
+    # multi-part invoice_total through untouched -- the FOB guardrail's own
+    # _to_float() returns None for it either way, so it never crashes.
+    text = "FOB Value: 5,000.00\n"
+    header = {"invoice_number": "INV-A / INV-B", "invoice_total": "4416.00 / 1472.00", "currency": "USD"}
     llm_extract.apply_header_guardrails(header, [], text)
     assert header["invoice_total"] == "4416.00 / 1472.00"
 
@@ -1178,9 +1193,13 @@ def test_part_table_scan_reads_art_column_and_ragged_rows_by_position():
 def test_hsn_and_order_number_are_moved_out_of_part_numbers():
     items = _ragged_items()
     llm_extract.apply_line_item_guardrails(items, _RAGGED_TABLE)
+    # The HSN code goes in both rows; the order number moves to its own field
+    # and is never the primary. It stays in the list behind the real code, as
+    # one more candidate for the masters lookup, because each row has only one.
     assert items[0]["part_numbers"] == ["VD 3500 GTX Extended U"]
     assert items[0]["order_number"] is None
-    assert items[1]["part_numbers"] == ["FL 640 GTX BOA SMC U"]
+    assert items[1]["part_numbers"] == ["FL 640 GTX BOA SMC U", "2605 - 403"]
+    assert items[1]["part_number"] == "FL 640 GTX BOA SMC U"
     assert items[1]["order_number"] == "2605 - 403"
 
 
@@ -1248,3 +1267,33 @@ def test_consistent_row_with_a_three_decimal_quantity_is_left_alone():
     notes = llm_extract.apply_line_item_guardrails(items, text)
     assert items[0]["quantity"] == 1.0 and items[0]["unit_price"] == 10478.22
     assert not any("thousands mark" in n for n in notes)
+
+
+# -- a single invoice's total printed twice, in two currencies ------------
+
+def test_single_invoice_total_in_two_currencies_keeps_the_matching_one():
+    header = {"invoice_number": "TN27INV 10031551", "invoice_total": "162527.51 / 15545756.33", "currency": "USD"}
+    items = [{"line_total": 162527.51}]
+    notes = []
+    llm_extract.apply_header_guardrails(header, items, "", notes=notes)
+    assert header["invoice_total"] == 162527.51
+    assert notes and "restated in another currency" in notes[0]
+
+
+def test_single_invoice_total_with_no_line_items_keeps_the_first_printed_figure():
+    header = {"invoice_number": "INV-1", "invoice_total": "4416.00 / 1472.00", "currency": "USD"}
+    llm_extract.apply_header_guardrails(header, [], "")
+    assert header["invoice_total"] == 4416.0
+
+
+def test_genuinely_combined_document_total_is_never_touched_by_the_currency_repair():
+    header = {"invoice_number": "INV-A / INV-B", "invoice_total": "4416.00 / 1472.00", "currency": "USD"}
+    items = [{"line_total": 4416.00}, {"line_total": 1472.00}]
+    llm_extract.apply_header_guardrails(header, items, "")
+    assert header["invoice_total"] == "4416.00 / 1472.00"
+
+
+def test_a_single_plain_invoice_total_is_left_alone():
+    header = {"invoice_number": "INV-1", "invoice_total": 5000.0, "currency": "USD"}
+    llm_extract.apply_header_guardrails(header, [{"line_total": 5000.0}], "")
+    assert header["invoice_total"] == 5000.0

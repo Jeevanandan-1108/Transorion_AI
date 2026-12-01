@@ -1,0 +1,315 @@
+{
+  "is_invoice": true,
+  "source_file": "TN27INV-10031672 INV.pdf",
+  "shipment_type": "export",
+  "detection": {
+    "export_score": 3,
+    "import_score": 0,
+    "signal": "keyword"
+  },
+  "extraction_method": "2d_layout_canvas",
+  "ocr_time_seconds": 0.0,
+  "scan_quality": {
+    "skew_deg": null,
+    "skew_ok": true,
+    "clipped_edges": [],
+    "clipped": false,
+    "valid": true,
+    "reasons": [],
+    "n_lines_used": 0,
+    "page_count": 4,
+    "checked_pages": [],
+    "bad_pages": []
+  },
+  "invoice_doc_type": "commercial invoice",
+  "invoice_check": {
+    "contains_invoice": true,
+    "readable": true,
+    "invoice_pages": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "page_types": {
+      "1": "invoice",
+      "2": "invoice",
+      "3": "invoice",
+      "4": "invoice"
+    },
+    "document_types": [
+      "commercial_invoice",
+      "packing_list",
+      "invoice"
+    ],
+    "reason": "Multiple pages show invoice headers, item lines and totals across four pages.",
+    "model": "gpt-5-nano",
+    "error": null
+  },
+  "item_pages": null,
+  "model": "gpt-4o-mini",
+  "complexity": "complex",
+  "models_used": [
+    "gpt-4o-mini",
+    "gpt-4o-mini"
+  ],
+  "extraction_time_seconds": 30.1,
+  "token_usage": {
+    "input_tokens": 25864,
+    "cached_input_tokens": 26240,
+    "output_tokens": 2606,
+    "total_tokens": 54710,
+    "cost_usd": 0.006894,
+    "cost_inr": 0.6643
+  },
+  "header": {
+    "invoice_number": "TN27INV 10031672",
+    "invoice_date": "2026-08-28",
+    "supplier_name": "FLEXTRONICS TECHNOLOGIES (INDIA) PRIVATE LIMITED",
+    "supplier_address": "Private Bonded Warehouse (MOOWR)\nPLOT NO 3 SIPCOT INDUSTRIAL PARK PHASE II\nSIPCOT Industrial Park, Sandavellur \"C\" Village\nSUNGUVARCHATTIRAM, SRIPERUMBUDUR, TN 602106, INDIA",
+    "supplier_tax_id": "33AAACF5248E1Z0",
+    "buyer_name": "FLEXTRONICS TELECOM SYSTEMS LTD",
+    "buyer_address": "LEVEL 3 ALEXANDER HOUSE, 35 CYBERCITY\nEBENE -",
+    "consignee_name": "CISCO SYSTEMS INTERNATIONAL BV",
+    "consignee_address": "SCHOORGRAS 12 S, BERINGE,5986PK,\nNetherlands",
+    "currency": "USD",
+    "invoice_total": 150522.43,
+    "net_realisable_amount": "",
+    "tax_amount": "",
+    "tax_rate": "",
+    "payment_terms": "EOM 90 Days",
+    "country_of_origin": "IN",
+    "country_of_destination": "NETHERLANDS",
+    "transit_country": "",
+    "port_of_loading": "Chennai",
+    "port_of_discharge": "",
+    "export_type_status": "",
+    "reward_scheme_claim": "N",
+    "state_code": "33",
+    "district_code": "",
+    "ad_code": "",
+    "iec_number": "0500076375",
+    "total_packages": "",
+    "gross_weight": "",
+    "net_weight": ""
+  },
+  "sheets": {
+    "ITEM": [
+      {
+        "Item_Ser_No": 1,
+        "Item_RITC": "85176290",
+        "Item_Desc": "NCS540 24x1/10G SFP+, 8x1/10/2",
+        "Item_Unit1": "ea",
+        "Item_Unit2": "ea",
+        "PER": "2314.249720",
+        "Item_Qty": 25.0,
+        "Item_Unit_Price": 2314.24972,
+        "Itm_Source_Cntry": "India",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "IGST 0%",
+        "Qty Tariff": 25.0,
+        "part_numbers": [
+          "N540-ACC-SYS",
+          "CIS2-N540-ACC-SYS-86X114476",
+          "120399871-10",
+          "NCS540",
+          "24x1/10G",
+          "8x1/10/2"
+        ],
+        "part_number": "N540-ACC-SYS",
+        "model_or_type": "",
+        "order_number": "",
+        "line_total": 57856.24
+      },
+      {
+        "Item_Ser_No": 2,
+        "Item_RITC": "85176290",
+        "Item_Desc": "Nexus 9300 with 48p 100M/1/10G",
+        "Item_Unit1": "ea",
+        "Item_Unit2": "ea",
+        "PER": "3112.080229",
+        "Item_Qty": 14.0,
+        "Item_Unit_Price": 3112.080229,
+        "Itm_Source_Cntry": "India",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "IGST 0%",
+        "Qty Tariff": 14.0,
+        "part_numbers": [
+          "N9K-C93108TC-FX3",
+          "CIS2-N9K-C93108TC-FX3-86X116218",
+          "120541306-1",
+          "100M/1/10G"
+        ],
+        "part_number": "N9K-C93108TC-FX3",
+        "model_or_type": "",
+        "order_number": "",
+        "line_total": 43569.12
+      },
+      {
+        "Item_Ser_No": 3,
+        "Item_RITC": "85176290",
+        "Item_Desc": "Nexus 9200 with 48p 100M/1GT,",
+        "Item_Unit1": "ea",
+        "Item_Unit2": "ea",
+        "PER": "2300.399966",
+        "Item_Qty": 3.0,
+        "Item_Unit_Price": 2300.399966,
+        "Itm_Source_Cntry": "India",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "IGST 0%",
+        "Qty Tariff": 3.0,
+        "part_numbers": [
+          "N9K-C92348GC-FX3",
+          "CIS2-N9K-C92348GC-FX3-86X116239",
+          "120544602-1",
+          "100M/1GT"
+        ],
+        "part_number": "N9K-C92348GC-FX3",
+        "model_or_type": "",
+        "order_number": "",
+        "line_total": 6901.2
+      },
+      {
+        "Item_Ser_No": 4,
+        "Item_RITC": "85176290",
+        "Item_Desc": "Nexus 9200 with 48p 100M/1GT,",
+        "Item_Unit1": "ea",
+        "Item_Unit2": "ea",
+        "PER": "2300.399966",
+        "Item_Qty": 16.0,
+        "Item_Unit_Price": 2300.399966,
+        "Itm_Source_Cntry": "India",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "IGST 0%",
+        "Qty Tariff": 16.0,
+        "part_numbers": [
+          "N9K-C92348GC-FX3",
+          "CIS2-N9K-C92348GC-FX3-86X116242",
+          "120544603-2",
+          "100M/1GT"
+        ],
+        "part_number": "N9K-C92348GC-FX3",
+        "model_or_type": "",
+        "order_number": "",
+        "line_total": 36806.4
+      },
+      {
+        "Item_Ser_No": 5,
+        "Item_RITC": "85176290",
+        "Item_Desc": "CIS2-N540-24Q2C2DD-SYS=-86X201433 NCS540-2x400G QSFP-DD+2x100G+2",
+        "Item_Unit1": "ea",
+        "Item_Unit2": "",
+        "PER": "",
+        "Item_Qty": 2.0,
+        "Item_Unit_Price": 1347.368343,
+        "Itm_Source_Cntry": "India",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 2.0,
+        "part_numbers": [
+          "N540-24Q2C2DD-SYS=",
+          "CIS2-N540-24Q2C2DD-SYS=-86X201433",
+          "120352651-1",
+          "CIS2-N540-24Q2C2DD-SYS",
+          "86X201433",
+          "NCS540-2x400G",
+          "2x100G"
+        ],
+        "part_number": "N540-24Q2C2DD-SYS=",
+        "model_or_type": "",
+        "order_number": "",
+        "line_total": 5389.47
+      }
+    ],
+    "DRAWBACK": []
+  },
+  "warnings": [
+    "[line_items][row 1] part_numbers: added ['NCS540', '24x1/10G', '8x1/10/2'] printed inside the row's product / description cell.",
+    "[line_items][row 1] part_numbers: added ['NCS540', '24x1/10G', '8x1/10/2'] from the item table's part-number column(s).",
+    "[line_items][row 2] part_numbers: added ['100M/1/10G'] printed inside the row's product / description cell.",
+    "[line_items][row 2] part_numbers: added ['100M/1/10G'] from the item table's part-number column(s).",
+    "[line_items][row 3] part_numbers: added ['100M/1GT'] printed inside the row's product / description cell.",
+    "[line_items][row 3] part_numbers: added ['100M/1GT'] from the item table's part-number column(s).",
+    "[line_items][row 4] part_numbers: added ['100M/1GT'] printed inside the row's product / description cell.",
+    "[line_items][row 4] part_numbers: added ['100M/1GT'] from the item table's part-number column(s).",
+    "[line_items][row 5] part_numbers: added ['CIS2-N540-24Q2C2DD-SYS', '86X201433', 'NCS540-2x400G', '2x100G'] printed inside the row's product / description cell.",
+    "[line_items][row 5] part_numbers: added ['CIS2-N540-24Q2C2DD-SYS', '86X201433', 'NCS540-2x400G', '2x100G'] from the item table's part-number column(s).",
+    "[line_items][row 5] math discrepancy: Qty(2.0) * Price(1347.368343) = 2694.74 != Line Total(5389.47)"
+  ],
+  "validation": {
+    "valid": false,
+    "status": "INVALID",
+    "errors": [
+      {
+        "rule": "QTY_X_UNIT_PRICE",
+        "status": "ERROR",
+        "message": "Item 5: Quantity (2.0) x Unit Price (1347.368343) = 2694.74, but extracted line_total is 5389.47 (difference 2694.73).",
+        "item": 5,
+        "field": "line_total",
+        "expected": 2694.74,
+        "actual": 5389.47,
+        "difference": 2694.73,
+        "retryable": true
+      }
+    ],
+    "warnings": [
+      {
+        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
+        "status": "WARNING",
+        "message": "Item 1: country of origin 'INDIA' differs from header country_of_origin 'IN'.",
+        "item": 1,
+        "field": "Itm_Source_Cntry",
+        "expected": "IN",
+        "actual": "INDIA",
+        "difference": null,
+        "retryable": false
+      },
+      {
+        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
+        "status": "WARNING",
+        "message": "Item 2: country of origin 'INDIA' differs from header country_of_origin 'IN'.",
+        "item": 2,
+        "field": "Itm_Source_Cntry",
+        "expected": "IN",
+        "actual": "INDIA",
+        "difference": null,
+        "retryable": false
+      },
+      {
+        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
+        "status": "WARNING",
+        "message": "Item 3: country of origin 'INDIA' differs from header country_of_origin 'IN'.",
+        "item": 3,
+        "field": "Itm_Source_Cntry",
+        "expected": "IN",
+        "actual": "INDIA",
+        "difference": null,
+        "retryable": false
+      },
+      {
+        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
+        "status": "WARNING",
+        "message": "Item 4: country of origin 'INDIA' differs from header country_of_origin 'IN'.",
+        "item": 4,
+        "field": "Itm_Source_Cntry",
+        "expected": "IN",
+        "actual": "INDIA",
+        "difference": null,
+        "retryable": false
+      },
+      {
+        "rule": "COUNTRY_OF_ORIGIN_CONSISTENCY",
+        "status": "WARNING",
+        "message": "Item 5: country of origin 'INDIA' differs from header country_of_origin 'IN'.",
+        "item": 5,
+        "field": "Itm_Source_Cntry",
+        "expected": "IN",
+        "actual": "INDIA",
+        "difference": null,
+        "retryable": false
+      }
+    ]
+  },
+  "attempts": 2,
+  "extraction_status": "validation_failed"
+}

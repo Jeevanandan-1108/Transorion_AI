@@ -1,0 +1,538 @@
+================================================================================
+MEDHA INVOICE EXTRACTOR - FULL PROCESS DOCUMENTATION
+================================================================================
+This document explains how the system works in TWO ways for every topic:
+
+  [Simple Explanation]   -> for anyone, no technical background needed
+  [Technical Explanation] -> the actual code / engineering detail
+
+There are TWO flows covered here:
+
+  PART 1 : api.py           - handles ONE invoice PDF uploaded directly
+  PART 2 : db_worker.py     - runs all the time in the background, watching
+                              a job queue (database) and processing whole
+                              batches of invoices automatically
+
+================================================================================
+PART 1: api.py - THE SINGLE-INVOICE PROCESSING FLOW
+================================================================================
+
+OVERVIEW
+--------
+[Simple Explanation]
+This is the "engine" that takes ONE invoice PDF and turns it into a filled-in
+customs form (Excel-style template), while checking its own work along the
+way. Think of it as a careful data-entry clerk who reads the invoice, fills
+the form, and double-checks the numbers before handing it over.
+
+[Technical Explanation]
+`_process_pdf()` in api.py is the single orchestrating function. It is called
+either directly from the `/save-pdf` HTTP endpoint (one upload) or from
+db_worker.py (one file inside a batch job). It runs a fixed sequence of
+gates and stages, each of which can short-circuit and return a rejected
+result early instead of wasting further processing.
+
+
+STEP 1 - Reading the file
+--------------------------
+[Simple Explanation]
+The system opens the PDF and reads its text, the same way a person would
+look at the page. If the scan is of poor quality (blurry, tilted, or with
+part of the page cut off), it checks that too, right at the start.
+
+[Technical Explanation]
+`extract_text()` (invoice_extractor/pdf/reader.py) uses Docling to pull a
+"layout-preserved" 2D text representation of the PDF (columns/tables kept in
+their visual position), falling back to OCR when the PDF has no text layer.
+In the same pass, `check_scan_quality()` evaluates every page for tilt
+(Hough-line skew angle, threshold `max_skew_deg=2.0`) and for clipped tables
+at a page edge (independent table lines + character-blob cutoff counts). If
+EVERY page is confirmed bad, the file is rejected immediately as
+`SCAN_QUALITY_REJECTED` -- no OCR or LLM call is wasted on an unusable scan.
+
+
+STEP 2 - Is this actually an invoice?   because non invoice also they can upload.
+---------------------------------------
+[Simple Explanation]
+Sometimes a packing list, a certificate, or a blank page accidentally ends up
+in the batch. Before doing any real work, the system checks: "is this
+document really an invoice?" If not, it's set aside instead of being
+force-fitted into the form.
+
+[Technical Explanation]
+Two checks run in sequence:
+  1. `classify_document()` - a fast, non-LLM keyword/regex classifier that
+     screens out obviously non-invoice documents.
+  2. `check_contains_invoice()` - an LLM call that labels every PAGE of the
+     document (invoice / packing_list / waybill / certificate / etc.) and
+     decides if any page actually contains invoice content.
+If neither confirms an invoice, the file is returned as `is_invoice: False`
+with the reason, and processing stops there.
+
+
+STEP 3 - Deciding which pages matter     - Because in same pdf some page contains invoice some can't.
+--------------------------------------
+[Simple Explanation]
+A single PDF file might contain the invoice AND its packing list AND a
+waybill, all stapled together. The system figures out which pages are the
+actual item table, so it only reads product/price details from the right
+pages -- while still reading weights and package counts from the packing
+list page if that's where they're printed.
+
+[Technical Explanation]
+`item_pages()` uses the page labels from Step 2 to select which pages feed
+line-item extraction (`items_text`). The full `text` (all pages) is still
+used for header-level fields, since weight/package data often lives only on
+a packing-list page. A warning is recorded listing which pages were
+skipped and why.
+
+
+STEP 4 - Confirming the scan quality where it actually matters
+------------------------------------------------------------------
+[Simple Explanation]
+A blurry photo of the packing list is not a problem -- a blurry photo of the
+actual invoice page is. The system re-checks scan quality specifically
+against the pages identified as the invoice, and only rejects the file if
+the INVOICE pages themselves are unreadable.
+
+[Technical Explanation]
+`bad_scan_pages` (from Step 1's per-page skew/clip detection) is
+cross-referenced against the page labels from Step 2. If a bad page is NOT
+an invoice page (e.g. it's the waybill), extraction proceeds with a warning
+noted. If a bad page IS an invoice page, the file is rejected with a
+"re-scan the document" message.
+
+
+STEP 5 - Deciding export vs. import, and catching a wrong selection
+------------------------------------------------------------------------
+[Simple Explanation]
+Every invoice is either an "export" shipment or an "import" shipment, and
+each uses its own customs form. The system can detect this automatically by
+reading the document, OR you can tell it which one to use. If you pick one
+but the document clearly looks like the other, it stops and flags the
+mismatch instead of silently filling in the wrong form.
+
+[Technical Explanation]
+If a `?type=` / template was requested, an alias (e.g. "Focus import
+Template") is resolved to its canonical key ("import") as early as possible,
+before anything else is touched -- see TEMPLATE ALIAS section below.
+`detect_shipment_type()` then scores the invoice text for export vs. import
+signals (`export_score` / `import_score`). If no type was requested, this
+detection result IS the selector. If a type WAS requested, detection runs
+only as a sanity check: a mismatch rejects the file with both scores shown,
+BEFORE the expensive LLM extraction call runs.
+
+
+STEP 6 - Reading the invoice and filling the form (the main step)
+------------------------------------------------------------------------
+[Simple Explanation]
+This is the heart of the system: it reads the invoice like a person would --
+supplier, buyer, invoice number, every line item with its price and
+quantity -- and places each value into the exact column of the customs form
+your company already uses.
+
+[Technical Explanation]
+`extract_and_validate_orchestrated()` (or the non-orchestrated variant) in
+invoice_extractor/extraction/orchestrator.py / reextraction.py runs two (or
+more, for large tables) LLM calls:
+  - `extract_invoice_header()` - header-level fields.
+  - `extract_line_items()` - the item table, possibly chunked across several
+    calls for very large tables (`extract_line_items_chunked`).
+See the "HOW THE LLM PROMPT IS BUILT" and "TEMPLATE SEPARATION" sections
+below for exactly how these calls are constructed per template.
+
+
+STEP 7 - Checking its own arithmetic and labels
+---------------------------------------------------
+[Simple Explanation]
+Before handing anything over, the system checks its own work the way a
+careful person would: does quantity times price equal the line total? Does
+the sum of every line item match the grand total printed on the invoice?
+Was the invoice number actually read from under the "Invoice Number" label,
+or did it accidentally grab a nearby shipment/reference number instead?
+
+[Technical Explanation]
+invoice_extractor/validation/invoice_validator.py runs a fixed rule set,
+each producing a `ValidationCheck(rule, status, message, ...)`:
+  - QTY_X_UNIT_PRICE        - per-line qty x price vs. the line's own amount.
+  - HEADER_LINE_TOTAL       - sum of all line amounts vs. the header's
+                              printed invoice_total, with tolerance and
+                              adjustment-reconciliation (freight/discount
+                              lines found in the raw text).
+  - LINE_ITEMS_INCOMPLETE   - fires when the header total is bigger than the
+                              line sum and no adjustment explains the gap
+                              (rows were probably missed).
+  - INVOICE_NUMBER_SOURCE   - confirms a header number was read from under
+                              the correct label, not a neighbouring column
+                              (shipment no., customer code, AWB no., etc).
+  - MULTI_INVOICE_TOTAL_SPLIT - when one PDF bundles several invoices, makes
+                              sure invoice_total has one part per invoice
+                              number, not a silently-summed single figure.
+  - FORMAT_TYPE             - basic sanity: is invoice_total numeric and
+                              non-negative.
+See "VALIDATION RULES IN DETAIL" below for the full step-by-step of each.
+
+
+STEP 8 - Giving itself a second try
+---------------------------------------
+[Simple Explanation]
+If a check finds something that doesn't add up, the system doesn't just
+give up -- it goes back and asks itself again, this time pointing out
+exactly what looked wrong, the same way you'd tell a junior employee "check
+that number again, it doesn't match." Only after a few genuine attempts
+does it stop trying and flag it for a human.
+
+[Technical Explanation]
+Any `ValidationCheck` with `status="ERROR"` and `retryable=True` triggers a
+re-extraction: the specific failure message is appended to a fresh LLM call
+(same header or line-items prompt, now carrying the previous result +
+feedback), up to `MAX_REEXTRACTION_ATTEMPTS` times. Some rules are
+deliberately NOT retryable (e.g. one branch of HEADER_LINE_TOTAL) because a
+past retry attempt once "fixed" an already-correct value by overwriting it
+to force a match -- those are left for manual review instead.
+
+
+STEP 9 - Saving the result
+------------------------------
+[Simple Explanation]
+Finished invoices that passed every check go into a "success" folder.
+Anything with a real, unresolved problem goes into a "needs review" folder,
+with a plain-English note explaining exactly what looked wrong -- so a human
+only has to look at the ones that genuinely need attention.
+
+[Technical Explanation]
+`_save_result()` writes the final JSON (after `apply_output_shape()`
+formatting) to `results/validation_success/<name>/` or
+`results/validation_failed/<name>/`, based on the aggregate
+`validation.valid` flag.
+
+
+HOW THE LLM PROMPT IS BUILT
+--------------------------------
+[Simple Explanation]
+The instructions given to the AI model are written once in generic terms
+(e.g. "find the product description"), and then automatically translated
+into whichever exact column names THIS specific customs form uses, before
+being sent. This means one set of instructions can serve many different
+form layouts without being rewritten each time.
+
+[Technical Explanation]
+Two fixed system prompts exist: `_HEADER_SYSTEM_PROMPT` and
+`_LINE_ITEMS_SYSTEM_PROMPT` (invoice_extractor/extraction/llm_extract.py),
+written using GENERIC field names (`product_description`, `quantity`, ...).
+Before a call is made:
+  1. `_apply_field_substitutions()` swaps every generic field name for the
+     real column name of the resolved template, via
+     `_GENERIC_TO_REAL_ITEM_FIELDS` (one regex pass, word-boundary matched,
+     longest names first -- avoids substring collisions and cascading
+     re-matches from sequential str.replace() calls).
+  2. `_line_items_system_prompt()` strips the JSON example line and numbered
+     rule for any field this shipment type doesn't use (e.g. export/import
+     "focus" templates have no end_use_code/fta_code/packages column).
+  3. `_build_line_items_prompt()` appends an "ADDITIONAL TEMPLATE FIELDS"
+     block for any extra column this specific template schema defines
+     beyond the core generic set.
+The model's reply is then translated BACK to generic field names via
+`_translate_real_columns_to_generic()`, so every later stage (cleaning,
+mapping, validation) works on one consistent shape regardless of template.
+
+
+HOW THE TEMPLATE ALIAS WORKS
+---------------------------------
+[Simple Explanation]
+The dropdown a user sees might say "Focus import Template" -- a friendly,
+readable name. Internally, the system immediately converts that into its
+short internal code name ("import") before anything else happens, so all
+the deeper logic only ever has to know about a small, stable set of names.
+
+[Technical Explanation]
+`TYPE_ALIASES` in invoice_extractor/schema/templates_config.py maps
+display names to canonical keys:
+    {"Focus export Template": "export", "Focus import Template": "import"}
+This is resolved in exactly ONE place -- the very first lines of
+`_process_pdf()` in api.py -- before schema lookup, before shipment-type
+detection, before extraction. Every hand-tuned dispatch table in the
+codebase (_MAPPERS, _DOMAIN_RULES, _GENERIC_TO_REAL_ITEM_FIELDS,
+detect_type.py) is keyed by the literal "export"/"import" string, so
+renaming the display name can never silently break that logic.
+
+
+HOW TEMPLATE SEPARATION HAPPENS
+-------------------------------------
+[Simple Explanation]
+The system supports more than just export/import -- any new customs form
+can be dropped into a folder and the system will automatically learn its
+columns. But export and import are special: because they are used so
+often, their logic was hand-written and fine-tuned for extra accuracy.
+Everything else uses a general-purpose approach that adapts to whatever
+columns that new form actually has.
+
+[Technical Explanation]
+At startup, `_discover_templates()` (templates_config.py) builds:
+  - TEMPLATE_PATH[type_name]    -> the actual .xlsx/.xls/.csv file
+  - ITEM_SHEET_NAME[type_name]  -> which sheet holds line items
+"export" and "import" are hardcoded entries pointing at EXP_TEMPLET.xlsx /
+IMP_TEMPLET.xls. Any OTHER file placed in templates/ is auto-discovered and
+registered under a slugified/mapped name, with columns parsed generically.
+Downstream, invoice_extractor/validation/validate.py dispatches on the
+shipment_type key:
+    _MAPPERS      = {"export": _map_export_item, "import": _map_import_item}
+    _DOMAIN_RULES = {"export": _apply_export_domain_rules,
+                      "import": _apply_import_domain_rules}
+Anything NOT "export"/"import" falls back to `_map_generic_item` /
+`_apply_generic_domain_rules`, driven entirely by that template's own
+discovered schema (item_fields_for_template(), GENERIC_KEY_TO_CONCEPT) --
+no hand-written per-column code needed for a newly added template.
+
+
+VALIDATION RULES IN DETAIL
+--------------------------------
+
+(a) Per-line amount check - QTY_X_UNIT_PRICE
+[Simple Explanation]
+For every single item row: does quantity times price equal the total
+printed for that row? If an invoice quotes a price "per 100 units" instead
+of per unit, the system accounts for that before comparing.
+
+[Technical Explanation]
+`validate_line_items()` computes `expected = (qty * price / per_unit_divisor)`,
+rounded to 2 decimals, and compares to the row's own printed amount within a
+tolerance of 0.05. A unit mismatch (quantity in KG but rate quoted per PCS)
+is flagged as NOT_CHECKED rather than a false error. amount == 0 with a
+non-zero expected value is a WARNING (possible free-of-cost line), not an
+ERROR.
+
+(b) Line-sum vs. header total - HEADER_LINE_TOTAL
+[Simple Explanation]
+Add up every line item's amount -- does it match the grand total printed at
+the bottom of the invoice? If not, the system looks for printed
+freight/insurance/discount lines that might explain the gap before deciding
+it's a genuine mismatch.
+
+[Technical Explanation]
+`validate_totals()` sums all line amounts (`calculated_total`) and compares
+to the parsed header `invoice_total`. Within tolerance -> PASS. Outside
+tolerance, `_find_adjustment_candidates()` scans the raw text for
+freight/insurance/packing (add) or discount/deduction (subtract) lines with
+their own amounts, and `_reconcile_with_adjustments()` brute-forces
+combinations of them to see if any closes the gap -> PASS if so, naming
+which adjustments were applied. If the header total is bigger than the
+calculated sum with no adjustment found -> LINE_ITEMS_INCOMPLETE ERROR
+(rows likely missed), retryable. If the calculated sum is bigger -> ERROR,
+but NOT retryable (a past retry on this exact rule once overwrote a
+correct total to force a match) -- flagged for human review instead.
+
+(c) Invoice total field sanity - FORMAT_TYPE
+[Simple Explanation]
+Is the total simply a valid, non-negative number? A basic check before any
+of the arithmetic checks above even run.
+
+[Technical Explanation]
+Checks invoice_total is numeric and >= 0; ERROR + retryable otherwise.
+
+(d) Invoice number source - INVOICE_NUMBER_SOURCE
+[Simple Explanation]
+Some invoices print several reference numbers close together (shipment
+number, customer code, invoice number). This check confirms the number
+captured as "invoice number" was actually printed under an invoice-number
+label, not accidentally picked from a neighbouring column.
+
+[Technical Explanation]
+Builds a map of {label -> set of numbers printed under it} from the raw
+invoice text (same-line inline capture + nearest-label column assignment
+for values on the next line, using a column-reach tolerance). If the
+captured invoice_number's key is found ONLY under another label's set
+(shipment/AWB/B-L/container/PO/customer-code/tax-ID/IEC/HSN) and never
+under an invoice label -> ERROR, retryable. If it is printed NOWHERE at all
+in the document -> WARNING only (printed-anywhere fallback avoids false
+positives from label-detection gaps).
+
+(e) Multiple invoices in one document - MULTI_INVOICE_TOTAL_SPLIT
+[Simple Explanation]
+If one PDF file actually contains two or more separate invoices bundled
+together, their totals must stay separate too (one total per invoice,
+in the same order as the invoice numbers) -- never silently added into one
+combined figure.
+
+[Technical Explanation]
+When invoice_number holds more than one "/"-separated part, invoice_total
+must hold the same number of parts; a mismatch -> ERROR.
+
+
+================================================================================
+PART 2: db_worker.py - THE BACKGROUND QUEUE WORKER FLOW
+================================================================================
+
+OVERVIEW
+--------
+[Simple Explanation]
+This is a second program that runs all the time in the background, like an
+employee who never stops checking "is there new work for me?" Instead of
+someone manually uploading one PDF at a time, a job gets added to a shared
+queue (list of pending work) in the database, and this worker picks it up
+automatically, downloads the files, runs them through the exact same
+checking process described in Part 1, and reports the results back.
+
+[Technical Explanation]
+db_worker.py is a standalone long-running asyncio process, independent of
+the api.py HTTP server, that polls/listens on a PostgreSQL job queue table
+and calls api._process_pdf() (the same function described in Part 1) for
+every file in a claimed job.
+
+
+STEP 1 - Starting up
+------------------------
+[Simple Explanation]
+When the worker starts, it loads all the customs form templates into
+memory once (so it doesn't have to re-read them for every single invoice),
+and opens two separate connections to the database: one for doing real
+work, one just for listening for "new job" announcements.
+
+[Technical Explanation]
+`main()` loads every template schema into api._schemas, configures the CPU
+worker pool for PDF/OCR processing, and opens two psycopg2 connections via
+`_open_connections()`: `_work_conn` (queries/updates) and `listen_conn`
+(autocommit, `LISTEN job_queued`).
+
+
+STEP 2 - The main loop: wait efficiently, don't waste effort
+------------------------------------------------------------------
+[Simple Explanation]
+The worker doesn't constantly hammer the database asking "anything new
+yet? anything new yet?" -- that would waste resources. Instead it goes to
+sleep and wakes up the instant a new job is announced, OR after a safety
+timer (10 seconds) in case an announcement was somehow missed.
+
+[Technical Explanation]
+The loop in `main()` alternates between `_claim()` (try to grab a job) and,
+if nothing was available, `_wait_for_notify()` which uses `select()` to
+block until either a Postgres NOTIFY on channel 'job_queued' arrives or
+POLL_SECONDS elapses -- whichever comes first.
+
+
+STEP 3 - Claiming a job safely (no two workers grab the same one)
+------------------------------------------------------------------------
+[Simple Explanation]
+If several of these workers are running at once (to process more invoices
+in parallel), they must never pick up the exact same job twice. The system
+guarantees this: whichever worker gets to a job first locks it instantly,
+and the others automatically skip it and move on to the next one.
+
+[Technical Explanation]
+`claim_next_job()` runs one atomic SQL statement:
+    UPDATE job_app_job SET status='Processing', updated_at=now()
+    WHERE id = (SELECT id FROM job_app_job
+                WHERE lower(status)=lower('Queued') AND NOT is_delete
+                ORDER BY updated_at LIMIT 1 FOR UPDATE SKIP LOCKED)
+    RETURNING id, number, template_id
+`FOR UPDATE SKIP LOCKED` lets concurrent worker processes each grab a
+different row without blocking on, or re-selecting, one another's locked
+row. A concurrency slot (`JOB_CONCURRENCY`, default 4) is reserved BEFORE
+claiming, so a worker never claims more jobs than it can actually start
+processing right away -- the rest stay "Queued" for another worker or the
+next loop iteration.
+
+
+STEP 4 - Figuring out which customs form this job uses
+------------------------------------------------------------
+[Simple Explanation]
+Each job in the queue says which customs template it should be filled into.
+The worker looks that up before doing anything else.
+
+[Technical Explanation]
+`lookup_template()` reads the job's `template_id`, queries the configured
+template table/column names, and matches the stored value (case-insensitive)
+against the known template names/aliases from Part 1's alias section.
+
+
+STEP 5 - Downloading the job's files
+----------------------------------------
+[Simple Explanation]
+The worker asks an external system for the list of files that belong to
+this job, then downloads each PDF onto the local machine so it can be
+processed.
+
+[Technical Explanation]
+`fetch_job_files()` calls JOB_FILES_URL (an external REST endpoint) to get
+the document list; `download_file()` streams each one down into
+`received_pdfs/<job_id>/` with a de-duplicated filename.
+
+
+STEP 6 - Processing every file (same pipeline as Part 1)
+--------------------------------------------------------------
+[Simple Explanation]
+Every file in the job is run through the exact same reading, checking, and
+form-filling process described in Part 1 -- several files can be worked on
+at the same time to go faster, but a single very large job is never
+allowed to hog all the worker's capacity and starve other jobs.
+
+[Technical Explanation]
+`process_job()` runs `process_file()` for every file concurrently, bounded
+by `JOB_DOC_CONCURRENCY` (default 4, via an asyncio.Semaphore) -- this caps
+how many documents of ONE job run at once, independent of JOB_CONCURRENCY
+(how many JOBS run at once), so one 100-invoice job cannot starve other
+queued jobs of worker capacity. Each file calls `_extract_one()`, which
+calls `api._process_pdf()` -- the identical function and pipeline described
+in all of Part 1 (scan check, content gates, template match, LLM
+extraction, validation, retries). Results are gathered back in the
+original file-list order even though they ran out of order.
+
+
+STEP 7 - Saving results and reporting back
+------------------------------------------------
+[Simple Explanation]
+Each processed invoice (both the original PDF and its filled-in JSON form)
+is saved into a folder named after the job. Once every file in the job is
+finished, the worker sends a summary of all the results back to the system
+that originally created the job.
+
+[Technical Explanation]
+`save_job_result()` copies the source PDF and writes the shaped JSON into
+`results/validation_success/<job_id>/` or `validation_failed/<job_id>/`.
+After all files finish, `api._send_results_callback()` posts the full
+results list (plus start/end timestamps) back to the external system.
+
+
+STEP 8 - Staying alive through problems
+--------------------------------------------
+[Simple Explanation]
+Database connections can drop for all sorts of reasons -- network hiccups,
+restarts, timeouts overnight. Instead of crashing and needing someone to
+manually restart it, the worker notices the connection is gone, quietly
+reconnects, and keeps going as if nothing happened. The same goes for a
+single job that fails unexpectedly -- it's logged, but it doesn't take the
+whole worker down.
+
+[Technical Explanation]
+`_db()` wraps every database call: on a connection error
+(OperationalError/InterfaceError) it reconnects once and retries the same
+call. The main loop itself catches a dropped LISTEN connection, reconnects
+both connections via `_connect_with_retry()` (exponential backoff up to
+RECONNECT_MAX_SECONDS), and resumes -- any NOTIFY lost during the gap is
+harmless because `claim_next_job()` re-polls the table directly on the next
+iteration. `_run_job()` wraps job processing in a try/except so one job's
+crash is logged (`logger.exception`) without stopping the worker loop, and
+its concurrency slot is always released in a `finally` block.
+
+
+ONE-SENTENCE SUMMARY OF EACH FLOW
+========================================
+
+api.py (Part 1):
+  A single PDF goes in -> gets checked for scan quality and invoice
+  content -> the right customs template is picked (and mismatches caught
+  early) -> the AI reads it into that template's exact columns -> the
+  system checks its own arithmetic and labels -> retries itself on fixable
+  mistakes -> and saves a clearly labeled pass/fail result.
+
+db_worker.py (Part 2):
+  A background process waits efficiently for new queued jobs in the
+  database -> safely claims one without colliding with other workers ->
+  downloads its files -> runs every file through the exact same checking
+  pipeline as api.py -> saves the results -> reports back to the external
+  system -> and keeps running indefinitely, recovering automatically from
+  connection drops or individual job failures.
+
+================================================================================
+END OF DOCUMENT
+================================================================================

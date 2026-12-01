@@ -1,5 +1,4 @@
 {
-  "job_id": 12345,
   "is_invoice": true,
   "source_file": "6076-CFWD INV.pdf",
   "shipment_type": "export",
@@ -33,15 +32,10 @@
       "1": "invoice"
     },
     "document_types": [
-      "commercial",
-      "tax",
-      "export",
-      "import",
-      "customs",
-      "proforma",
-      "no_commercial_value"
+      "commercial_invoice",
+      "tax_invoice"
     ],
-    "reason": "Single-page document identified as a tax/export invoice with full billing details.",
+    "reason": "Single-page tax/commercial export invoice with full invoice details.",
     "model": "gpt-5-nano",
     "error": null
   },
@@ -51,14 +45,14 @@
   "models_used": [
     "gpt-4o-mini"
   ],
-  "extraction_time_seconds": 23.8,
+  "extraction_time_seconds": 22.99,
   "token_usage": {
-    "input_tokens": 18398,
-    "cached_input_tokens": 0,
-    "output_tokens": 1749,
-    "total_tokens": 20147,
-    "cost_usd": 0.003564,
-    "cost_inr": 0.3433
+    "input_tokens": 10637,
+    "cached_input_tokens": 8320,
+    "output_tokens": 1734,
+    "total_tokens": 20691,
+    "cost_usd": 0.003024,
+    "cost_inr": 0.2914
   },
   "header": {
     "invoice_number": "6076-CFWD",
@@ -66,9 +60,9 @@
     "supplier_name": "HABEEB TANNING COMPANY",
     "supplier_address": "3/2, JAMALIA NAGAR, PERAMBUR HIGH ROAD, CHENNAI-600 012. INDIA.",
     "supplier_tax_id": "33AAAFH0373B1Z6",
-    "buyer_name": "LOUIS STEITZ SECURA GMBH + CO. KG,",
+    "buyer_name": "LOUIS STEITZ SECURA GMBH + CO. KG",
     "buyer_address": "LIEFERWERK KIRCHHEIMBOLANDEN, SCHAFTELAGER, VORSTADT 40, 67292 KIRCHHEIMBOLANDEN, GERMANY",
-    "consignee_name": "LOUIS STEITZ SECURA GMBH + CO. KG,",
+    "consignee_name": "LOUIS STEITZ SECURA GMBH + CO. KG",
     "consignee_address": "LIEFERWERK KIRCHHEIMBOLANDEN, SCHAFTELAGER, VORSTADT 40, 67292 KIRCHHEIMBOLANDEN, GERMANY",
     "currency": "EUR",
     "invoice_total": 49163.04,
@@ -88,8 +82,8 @@
     "ad_code": "",
     "iec_number": "",
     "total_packages": 56,
-    "gross_weight": "749 KGS",
-    "net_weight": "637 KGS"
+    "gross_weight": "749 KG",
+    "net_weight": "637 KG"
   },
   "sheets": {
     "ITEM": [
@@ -107,11 +101,11 @@
         "ItmIGSTstatus": "",
         "Qty Tariff": 8.0,
         "part_numbers": [
-          "VD 3500 GTX Extended U",
-          "VD 3800 GTX Extended U"
+          "VD 3500 GTX Extended U"
         ],
+        "part_number": "VD 3500 GTX Extended U",
         "model_or_type": "",
-        "order_number": "2605 - 403",
+        "order_number": "",
         "line_total": 229.2
       },
       {
@@ -130,6 +124,7 @@
         "part_numbers": [
           "VD 3800 GTX Extended U"
         ],
+        "part_number": "VD 3800 GTX Extended U",
         "model_or_type": "",
         "order_number": "",
         "line_total": 249.2
@@ -148,8 +143,10 @@
         "ItmIGSTstatus": "",
         "Qty Tariff": 600.0,
         "part_numbers": [
-          "FL 640 GTX BOA SMC U"
+          "FL 640 GTX BOA SMC U",
+          "2605 - 403"
         ],
+        "part_number": "FL 640 GTX BOA SMC U",
         "model_or_type": "",
         "order_number": "2605 - 403",
         "line_total": 32730.0
@@ -168,8 +165,10 @@
         "ItmIGSTstatus": "",
         "Qty Tariff": 200.0,
         "part_numbers": [
-          "VX 8600 GTX SMC U"
+          "VX 8600 GTX SMC U",
+          "2605 - 414"
         ],
+        "part_number": "VX 8600 GTX SMC U",
         "model_or_type": "",
         "order_number": "2605 - 414",
         "line_total": 7730.0
@@ -188,8 +187,10 @@
         "ItmIGSTstatus": "",
         "Qty Tariff": 200.0,
         "part_numbers": [
-          "VX 8600 GTX U"
+          "VX 8600 GTX U",
+          "2605 - 415"
         ],
+        "part_number": "VX 8600 GTX U",
         "model_or_type": "",
         "order_number": "2605 - 415",
         "line_total": 6680.0
@@ -198,17 +199,17 @@
     "DRAWBACK": []
   },
   "warnings": [
-    "[line_items][row 1] order_number set to '2605 - 403' from the item table's order column.",
-    "[line_items][row 1] part_numbers: dropped ['2605 - 403', '2605 - 414', '2605 - 415'] (PO / order number, not a part number).",
+    "[line_items][row 1] part_numbers: dropped ['64061090'] (the row's HSN code, not a part number).",
+    "[line_items][row 2] part_numbers: dropped ['64061090'] (the row's HSN code, not a part number).",
     "[line_items][row 3] order_number set to '2605 - 403' from the item table's order column.",
-    "[line_items][row 3] part_numbers: dropped ['2605 - 403'] (PO / order number, not a part number).",
-    "[line_items][row 3] part_numbers: added ['FL 640 GTX BOA SMC U'] from the item table's part-number column(s).",
+    "[line_items][row 3] part_numbers: dropped ['64061020'] (the row's HSN code, not a part number).",
+    "[line_items][row 3] part_numbers: appended the order number '2605 - 403' as an extra masters-lookup candidate (only one part code on this row).",
     "[line_items][row 4] order_number set to '2605 - 414' from the item table's order column.",
-    "[line_items][row 4] part_numbers: dropped ['2605 - 414'] (PO / order number, not a part number).",
-    "[line_items][row 4] part_numbers: added ['VX 8600 GTX SMC U'] from the item table's part-number column(s).",
+    "[line_items][row 4] part_numbers: dropped ['64061020'] (the row's HSN code, not a part number).",
+    "[line_items][row 4] part_numbers: appended the order number '2605 - 414' as an extra masters-lookup candidate (only one part code on this row).",
     "[line_items][row 5] order_number set to '2605 - 415' from the item table's order column.",
-    "[line_items][row 5] part_numbers: dropped ['2605 - 415'] (PO / order number, not a part number).",
-    "[line_items][row 5] part_numbers: added ['VX 8600 GTX U'] from the item table's part-number column(s)."
+    "[line_items][row 5] part_numbers: dropped ['64061020'] (the row's HSN code, not a part number).",
+    "[line_items][row 5] part_numbers: appended the order number '2605 - 415' as an extra masters-lookup candidate (only one part code on this row)."
   ],
   "validation": {
     "valid": true,

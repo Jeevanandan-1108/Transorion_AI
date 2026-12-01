@@ -79,3 +79,5 @@ output_shape.local.json
 # Keep this folder locally if you need it, but never commit it.
 FILES/
 prompts/
+credit_used.txt
+

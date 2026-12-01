@@ -1,0 +1,213 @@
+{
+  "is_invoice": true,
+  "source_file": "4023_0011.pdf",
+  "shipment_type": "export",
+  "detection": {
+    "export_score": 12,
+    "import_score": 0,
+    "signal": "both"
+  },
+  "extraction_method": "docling",
+  "ocr_time_seconds": 230.73,
+  "scan_quality": {
+    "skew_deg": 0.0,
+    "skew_ok": true,
+    "clipped_edges": [],
+    "clipped": false,
+    "valid": true,
+    "reasons": [],
+    "n_lines_used": 665,
+    "page_count": 6,
+    "checked_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "bad_pages": []
+  },
+  "invoice_doc_type": "commercial invoice",
+  "invoice_check": {
+    "contains_invoice": true,
+    "readable": true,
+    "invoice_pages": [
+      1,
+      2,
+      4,
+      5,
+      6
+    ],
+    "page_types": {
+      "1": "invoice",
+      "2": "invoice",
+      "3": "packing_list",
+      "4": "invoice",
+      "5": "invoice",
+      "6": "invoice"
+    },
+    "document_types": [
+      "commercial invoice",
+      "packing_list"
+    ],
+    "reason": "Multiple pages contain an invoice (pages 1, 2, 4-6) and page 3 is a packing list.",
+    "model": "gpt-5-nano",
+    "error": null
+  },
+  "item_pages": null,
+  "model": "gpt-4o-mini",
+  "complexity": "complex",
+  "models_used": [
+    "gpt-4o-mini"
+  ],
+  "extraction_time_seconds": 265.16,
+  "token_usage": {
+    "input_tokens": 24523,
+    "cached_input_tokens": 27648,
+    "output_tokens": 1478,
+    "total_tokens": 53649,
+    "cost_usd": 0.006146,
+    "cost_inr": 0.592
+  },
+  "header": {
+    "invoice_number": "9013553702",
+    "invoice_date": "2026-08-28",
+    "supplier_name": "Dr. Reddy's Laboratories Ltd.",
+    "supplier_address": "FTO Unit 3, Sy No. 41, Bachupally, Bachupally Mandal, Medchal Malkajgiri District. - 500090",
+    "supplier_tax_id": "36AAACD7999Q1ZL",
+    "buyer_name": "Dr.Reddy's Laboratories,Inc.",
+    "buyer_address": "600 College Road East, 4th FL Princeton-08540 USA",
+    "consignee_name": "DR. REDDY'S LABORATORIES, INC",
+    "consignee_address": "600 College Road East, Suite 4000 Princeton-08540-6636 USA",
+    "currency": "USD",
+    "invoice_total": 27722.76,
+    "net_realisable_amount": "",
+    "tax_amount": "",
+    "tax_rate": "",
+    "payment_terms": "Net 180 days",
+    "country_of_origin": "IN",
+    "country_of_destination": "USA",
+    "transit_country": "",
+    "port_of_loading": "HYDERABAD",
+    "port_of_discharge": "Charleston",
+    "export_type_status": "",
+    "reward_scheme_claim": "N",
+    "state_code": "36",
+    "district_code": "",
+    "ad_code": "",
+    "iec_number": "0988002833",
+    "total_packages": 8,
+    "gross_weight": "1,740.000 KG",
+    "net_weight": "1,397.790 KG"
+  },
+  "sheets": {
+    "ITEM": [
+      {
+        "Item_Ser_No": 1,
+        "Item_RITC": "",
+        "Item_Desc": "Ibuprofen Tablets USP 600mg 2000s",
+        "Item_Unit1": "SU",
+        "Item_Unit2": "SU",
+        "PER": "27.34",
+        "Item_Qty": 255.0,
+        "Item_Unit_Price": 27.34,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 255.0,
+        "part_numbers": [
+          "300104299",
+          "NDC Code No:7590733091",
+          "ANDA Code:076112"
+        ],
+        "part_number": "300104299",
+        "model_or_type": "",
+        "order_number": "4500068606 28.08.2026",
+        "line_total": 6971.7
+      },
+      {
+        "Item_Ser_No": 2,
+        "Item_RITC": "",
+        "Item_Desc": "Ibuprofen Tablets USP 600mg 2000s",
+        "Item_Unit1": "SU",
+        "Item_Unit2": "SU",
+        "PER": "27.34",
+        "Item_Qty": 252.0,
+        "Item_Unit_Price": 27.34,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 252.0,
+        "part_numbers": [
+          "NDC Code No:7590733091",
+          "ANDA Code:076112"
+        ],
+        "part_number": "NDC Code No:7590733091",
+        "model_or_type": "",
+        "order_number": "4500068606 28.08.2026",
+        "line_total": 6889.68
+      },
+      {
+        "Item_Ser_No": 3,
+        "Item_RITC": "",
+        "Item_Desc": "Ibuprofen Tablets USP 600mg 2000s",
+        "Item_Unit1": "SU",
+        "Item_Unit2": "SU",
+        "PER": "27.34",
+        "Item_Qty": 253.0,
+        "Item_Unit_Price": 27.34,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 253.0,
+        "part_numbers": [
+          "NDC Code No:7590733091",
+          "ANDA Code:076112"
+        ],
+        "part_number": "NDC Code No:7590733091",
+        "model_or_type": "",
+        "order_number": "4500068606 28.08.2026",
+        "line_total": 6917.02
+      },
+      {
+        "Item_Ser_No": 4,
+        "Item_RITC": "",
+        "Item_Desc": "Ibuprofen Tablets USP 600mg 2000s",
+        "Item_Unit1": "SU",
+        "Item_Unit2": "SU",
+        "PER": "27.34",
+        "Item_Qty": 254.0,
+        "Item_Unit_Price": 27.34,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "",
+        "Qty Tariff": 254.0,
+        "part_numbers": [
+          "NDC Code No:7590733091",
+          "ANDA Code:076112"
+        ],
+        "part_number": "NDC Code No:7590733091",
+        "model_or_type": "",
+        "order_number": "4500068606 28.08.2026",
+        "line_total": 6944.36
+      }
+    ],
+    "DRAWBACK": []
+  },
+  "warnings": [
+    "[line_items][row 2] part_numbers: dropped ['30049063'] (the row's HSN code, not a part number).",
+    "[line_items][row 3] part_numbers: dropped ['30049063'] (the row's HSN code, not a part number).",
+    "[line_items][row 4] part_numbers: dropped ['30049063'] (the row's HSN code, not a part number).",
+    "[line_items][row 5] part_numbers: dropped ['30049063'] (the row's HSN code, not a part number).",
+    "[line_items] dropped 1 repeated line(s) (rows 5): identical quantity/rate/amount to an earlier line, and line amounts only reconcile with the printed invoice total (27722.76) without them -- the same item appearing in more than one document of a bundled PDF"
+  ],
+  "validation": {
+    "valid": true,
+    "status": "VALID",
+    "errors": [],
+    "warnings": []
+  },
+  "attempts": 1,
+  "extraction_status": "validated"
+}

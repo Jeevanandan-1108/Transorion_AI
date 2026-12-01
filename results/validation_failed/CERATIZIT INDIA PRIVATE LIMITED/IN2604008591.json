@@ -1,0 +1,391 @@
+{
+  "is_invoice": true,
+  "source_file": "IN2604008591.pdf",
+  "shipment_type": "export",
+  "detection": {
+    "export_score": 4,
+    "import_score": 0,
+    "signal": "keyword"
+  },
+  "extraction_method": "docling",
+  "ocr_time_seconds": 199.87,
+  "scan_quality": {
+    "skew_deg": 0.0,
+    "skew_ok": true,
+    "clipped_edges": [],
+    "clipped": false,
+    "valid": true,
+    "reasons": [],
+    "n_lines_used": 638,
+    "page_count": 8,
+    "checked_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "bad_pages": []
+  },
+  "invoice_doc_type": "commercial invoice",
+  "invoice_check": {
+    "contains_invoice": true,
+    "readable": true,
+    "invoice_pages": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "page_types": {
+      "1": "invoice",
+      "2": "invoice",
+      "3": "invoice",
+      "4": "invoice",
+      "5": "invoice",
+      "6": "packing_list",
+      "7": "packing_list",
+      "8": "packing_list"
+    },
+    "document_types": [
+      "export_invoice"
+    ],
+    "reason": "Multiple pages contain an EXPORT INVOICE with invoice details; packing/delivery notes follow as separate pages.",
+    "model": "gpt-5-nano",
+    "error": null
+  },
+  "item_pages": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "model": "gpt-4o-mini",
+  "complexity": "complex",
+  "models_used": [
+    "gpt-4o-mini",
+    "gpt-4o-mini"
+  ],
+  "extraction_time_seconds": 317.81,
+  "token_usage": {
+    "input_tokens": 40687,
+    "cached_input_tokens": 36864,
+    "output_tokens": 5095,
+    "total_tokens": 82646,
+    "cost_usd": 0.011135,
+    "cost_inr": 1.0728
+  },
+  "header": {
+    "invoice_number": "IN2604008591",
+    "invoice_date": "2026-07-30",
+    "supplier_name": "CERATIZIT India Pvt.Ltd.",
+    "supplier_address": "Plot 124/A, Bommasandra Industrial Area, Anekal Taluk\\IN-Bengaluru 560099\\ India",
+    "supplier_tax_id": "29AACCC2210P1ZN",
+    "buyer_name": "CERATIZIT BalzheimGmbH &Co.KG.",
+    "buyer_address": "Carl-Otto-Weg 21 88481 BALZHEIM-N/D DEUTSCHLAND",
+    "consignee_name": "CERATIZIT BalzheimGmbH&Co.KG.",
+    "consignee_address": "Carl-Otto-Weg 21 88481 BALZHEIM-N/D DEUTSCHLAND",
+    "currency": "EUR",
+    "invoice_total": 27260.81,
+    "net_realisable_amount": "",
+    "tax_amount": "",
+    "tax_rate": "",
+    "payment_terms": "60 days net from invoice date",
+    "country_of_origin": "IN",
+    "country_of_destination": "",
+    "transit_country": "",
+    "port_of_loading": "",
+    "port_of_discharge": "",
+    "export_type_status": "LUT",
+    "reward_scheme_claim": "Y",
+    "state_code": "29",
+    "district_code": "",
+    "ad_code": "",
+    "iec_number": "",
+    "total_packages": "",
+    "gross_weight": "",
+    "net_weight": ""
+  },
+  "sheets": {
+    "ITEM": [
+      {
+        "Item_Ser_No": 140,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Drilling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "",
+        "PER": "",
+        "Item_Qty": 100.0,
+        "Item_Unit_Price": 35.79,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 100.0,
+        "part_numbers": [
+          "12285472",
+          "GHW:1A0012-08700.m7.3XD.140.R02.B270",
+          "GHW:1A0012-08700.h7.3XD.140.R02.B270"
+        ],
+        "part_number": "12285472",
+        "model_or_type": "B270",
+        "order_number": "1089163859 / 140",
+        "line_total": 3579.0
+      },
+      {
+        "Item_Ser_No": 270,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Drilling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "",
+        "PER": "",
+        "Item_Qty": 38.0,
+        "Item_Unit_Price": 35.79,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 38.0,
+        "part_numbers": [
+          "12285484",
+          "GHW:1A0012-09900.m7.3XD.140.R02.B270",
+          "GHW:1A0012-09900.h7.3XD.140.R02.B270"
+        ],
+        "part_number": "12285484",
+        "model_or_type": "B270",
+        "order_number": "1089163859 / 270",
+        "line_total": 1360.02
+      },
+      {
+        "Item_Ser_No": 280,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Milling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "",
+        "PER": "",
+        "Item_Qty": 20.0,
+        "Item_Unit_Price": 91.43,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 20.0,
+        "part_numbers": [
+          "P14644026",
+          "GHW:3A0448-16000.0360.R04.R00100.B270"
+        ],
+        "part_number": "P14644026",
+        "model_or_type": "B270",
+        "order_number": "1089163870 / 250",
+        "line_total": 1828.6
+      },
+      {
+        "Item_Ser_No": 290,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Drilling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "",
+        "PER": "",
+        "Item_Qty": 50.0,
+        "Item_Unit_Price": 16.39,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 50.0,
+        "part_numbers": [
+          "12285928",
+          "GHW:1A0012-04800.m7.5XD.140.R02.B270",
+          "GHW:1A0012-04800.h7.5XD.140.R02.B270"
+        ],
+        "part_number": "12285928",
+        "model_or_type": "B270",
+        "order_number": "1089164104 / 100",
+        "line_total": 819.5
+      },
+      {
+        "Item_Ser_No": 300,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Drilling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "",
+        "PER": "",
+        "Item_Qty": 30.0,
+        "Item_Unit_Price": 16.39,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 30.0,
+        "part_numbers": [
+          "12285932",
+          "GHW:1A0012-05200.m7.5XD.140.R02.B270",
+          "GHW:1A0012-05200.h7.5XD.140.R02.B270"
+        ],
+        "part_number": "12285932",
+        "model_or_type": "B270",
+        "order_number": "1089164104 / 110",
+        "line_total": 491.7
+      },
+      {
+        "Item_Ser_No": 310,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Drilling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "16.39 EUR per 1 PCE",
+        "Item_Qty": 200.0,
+        "Item_Unit_Price": 16.39,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 200.0,
+        "part_numbers": [
+          "12285928",
+          "GHW:1A0012-04800.m7.5XD.140.R02.B270",
+          "GHW:1A0012-04800.h7.5XD.140.R02.B270"
+        ],
+        "part_number": "12285928",
+        "model_or_type": "B270",
+        "order_number": "51511288",
+        "line_total": 3278.0
+      },
+      {
+        "Item_Ser_No": 320,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Drilling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "16.39 EUR per 1 PCE",
+        "Item_Qty": 200.0,
+        "Item_Unit_Price": 16.39,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 200.0,
+        "part_numbers": [
+          "12285932",
+          "GHW:1A0012-05200.m7.5XD.140.R02.B270",
+          "GHW:1A0012-05200.h7.5XD.140.R02.B270"
+        ],
+        "part_number": "12285932",
+        "model_or_type": "B270",
+        "order_number": "51511288",
+        "line_total": 3278.0
+      },
+      {
+        "Item_Ser_No": 450,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Milling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "18.58 EUR per 1 PCE",
+        "Item_Qty": 29.0,
+        "Item_Unit_Price": 91.43,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 29.0,
+        "part_numbers": [
+          "P14644026",
+          "GHW:3A0448-16000.0360.R04.R00100.B270"
+        ],
+        "part_number": "P14644026",
+        "model_or_type": "B270",
+        "order_number": "51524708",
+        "line_total": 2651.47
+      },
+      {
+        "Item_Ser_No": 470,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Milling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "91.43 EUR per 1 PCE",
+        "Item_Qty": 17.0,
+        "Item_Unit_Price": 91.43,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 17.0,
+        "part_numbers": [
+          "P14644026",
+          "GHW:3A0448-16000.0360.R04.R00100.B270"
+        ],
+        "part_number": "P14644026",
+        "model_or_type": "B270",
+        "order_number": "51524708",
+        "line_total": 1554.31
+      },
+      {
+        "Item_Ser_No": 480,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Drilling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "35.79 EUR per 1 PCE",
+        "Item_Qty": 69.0,
+        "Item_Unit_Price": 35.79,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 69.0,
+        "part_numbers": [
+          "12285484",
+          "GHW:1A0012-09900.m7.3XD.140.R02.B270",
+          "GHW:1A0012-09900.h7.3XD.140.R02.B270"
+        ],
+        "part_number": "12285484",
+        "model_or_type": "B270",
+        "order_number": "51472912",
+        "line_total": 2469.51
+      },
+      {
+        "Item_Ser_No": 490,
+        "Item_RITC": "82071900",
+        "Item_Desc": "Drilling Solid/Carbide",
+        "Item_Unit1": "PCE",
+        "Item_Unit2": "PCE",
+        "PER": "8.81 EUR per 1 PCE",
+        "Item_Qty": 570.0,
+        "Item_Unit_Price": 8.81,
+        "Itm_Source_Cntry": "IN",
+        "Itm_Transit_Cntry": "IN",
+        "ItmIGSTstatus": "LUT",
+        "Qty Tariff": 570.0,
+        "part_numbers": [
+          "W0120033300P",
+          "GHW:1A0120-03300.h7.5XD.118.R02.B270"
+        ],
+        "part_number": "W0120033300P",
+        "model_or_type": "B270",
+        "order_number": "51472912",
+        "line_total": 5021.7
+      }
+    ],
+    "DRAWBACK": []
+  },
+  "warnings": [
+    "line items read from pages 1-5 only; skipped page(s) 6 (packing list), 7 (packing list), 8 (packing list)"
+  ],
+  "validation": {
+    "valid": false,
+    "status": "INVALID",
+    "errors": [
+      {
+        "rule": "LINE_ITEMS_INCOMPLETE",
+        "status": "ERROR",
+        "message": "The invoice's printed total is 27260.81 but the 11 line item(s) extracted add up to only 26331.81 (929.00 short): rows were probably skipped, or a line amount was misread. Extract EVERY row of the item table, from EVERY page -- a table that continues onto later pages is one table -- and copy each row's unit price and amount from the right columns. Do not invent rows or amounts.",
+        "item": null,
+        "field": "line_items",
+        "expected": 27260.81,
+        "actual": 26331.81,
+        "difference": 929.0,
+        "retryable": true
+      }
+    ],
+    "warnings": []
+  },
+  "attempts": 2,
+  "extraction_status": "validation_failed"
+}
