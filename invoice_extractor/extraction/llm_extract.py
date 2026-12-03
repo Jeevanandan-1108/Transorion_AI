@@ -300,7 +300,7 @@ CRITICAL RULES FOR LINE ITEMS:
 10. quantity: Exact quantity for that specific line item (numeric or null). Watch for a "." used as a THOUSANDS separator rather than a decimal point (common on European-format invoices) -- e.g. "2.592" printed in a whole-count unit's (NOS/PCS/EA) quantity column means 2,592, not 2.592. You can tell which reading is right by checking it against the row's own rate and amount: if reading the number as a plain decimal makes `quantity x unit_price` come nowhere close to the printed amount, but reading the "." as a thousands separator makes it match (see rule 12's confirmed example: quantity "2.592", rate "207.00/100 NOS", amount "5,365.44" -- only 2,592 x 2.07 reproduces that amount, not 2.592 x 2.07), use the thousands-separator reading.
 11. unit_of_measurement: Unit of measure (e.g. "PC", "PCS", "NOS", "KG", "SET").
 12. unit_price: Price / rate per SINGLE unit of `quantity` for that line item (numeric or null). Some invoices instead quote the rate per a BATCH of units, printed like "207.00/100 NOS", "15.50/1000 PCS", or "Rate: 42.00 per 100" -- i.e. the price for N units, not one. When you see a rate printed with its own "/ N <unit>" or "per N" batch size, set unit_price to the EFFECTIVE price per ONE unit -- (the printed rate) divided by N -- NOT the raw printed number, so that `quantity x unit_price` still equals the invoice's own printed amount for that row. Confirmed real case: quantity 2592, rate printed as "207.00/100 NOS", amount printed as "5,365.44" -- the correct unit_price is 207.00 / 100 = 2.07 (since 2592 x 2.07 = 5365.44), NOT 207.00 (2592 x 207.00 would be 536,544.00, which is not what the document says and is 100x too large). This is normalizing which number represents "per one unit," not computing or correcting a figure -- rule 22 below (copy every digit as printed) is about line_total/amount, not about resolving an explicitly stated batch-rate basis into a per-unit price.
-13. line_total: Taxable / total amount for that line item (numeric or null).
+13. line_total: Taxable / total amount for that line item (numeric or null). When a long description wraps across several physical lines (rule 5), the amount/extended-amount column value for the row can get pushed down and print ALONE on a continuation line below the one that carries quantity and unit_price, instead of on that same line -- that continuation line has no quantity or rate of its own (it still is NOT a new line item, per rule 17), just the one bare money figure. Do not leave line_total null and do NOT compute or invent a figure in that case (rule 22): read the bare amount printed on the row's own continuation line(s) and use that. Confirmed real case: the row's own line printed "HSN 84819090 | 15 | 299.23" (quantity 15, unit_price 299.23) and the VERY NEXT line printed only "4,488.45" alongside more wrapped description text -- the correct line_total is 4,488.45 (= 15 x 299.23), not a value guessed from the quantity/unit_price line alone.
 14. end_use_code: Extract "EU Code" / "End Use Code" ONLY if explicitly printed on the document. If not printed, set to null. NEVER invent codes.
 15. fta_code: Free Trade Agreement code ONLY if explicitly claimed. If not claimed, set to null. NEVER put "AD CODE" here.
 16. Use JSON null or "" for missing values, NEVER bare unquoted N/A or None.
@@ -1802,6 +1802,56 @@ def _fix_part_numbers(
     return notes
 
 
+def _repair_amount_on_continuation_line(item: dict[str, Any], invoice_text: str, row_no: int) -> str | None:
+    """Recovers a row whose amount/extended-amount value trails onto a
+    continuation line below the one carrying quantity and unit_price (see
+    rule 13) -- a long wrapped description can push the amount column down a
+    line, and the model sometimes invents a unit_price/line_total pair from
+    the incomplete picture on the quantity line alone instead of reading the
+    trailing figure.
+
+    The row's own quantity is always trusted as printed (never re-derived
+    here). Only fires when exactly ONE pair of money figures printed
+    anywhere in the row's own block (its line plus up to two continuation
+    lines, same scope as _repair_shifted_price_columns) reconciles with that
+    quantity to the cent -- a block with zero or several such pairs is left
+    alone, so a row that is merely uncertain is left for QTY_X_UNIT_PRICE to
+    flag rather than guessed at."""
+    from decimal import Decimal
+    qty = _to_decimal(item.get("quantity"))
+    price = _to_decimal(item.get("unit_price"))
+    total = _to_decimal(item.get("line_total"))
+    if qty is None or price is None or total is None or qty <= 0 or price <= 0 or total <= 0:
+        return None
+    cent = Decimal("0.01")
+    if abs((qty * price).quantize(cent) - total) <= cent:
+        return None
+    blocks = _source_row_blocks(item, invoice_text)
+    if not blocks:
+        return None
+    candidates = set()
+    for block in blocks:
+        counts = _money_counts(block)
+        for p in counts:
+            a = (qty * p).quantize(cent)
+            if a != p and a in counts:
+                candidates.add((p, a))
+    if len(candidates) != 1:
+        return None
+    new_price, new_total = next(iter(candidates))
+    if float(new_price) == float(price):
+        # unit_price was already right; the simpler, more specific check
+        # right after this one (expected = qty x price is printed) already
+        # covers fixing line_total alone, with its own clearer message.
+        return None
+    item["unit_price"], item["line_total"] = float(new_price), float(new_total)
+    return (f"[line_items][row {row_no}] unit_price {price} / line_total {total} do not reconcile with "
+            f"quantity {qty} and neither is confirmed printed; the row's own block (its line plus "
+            f"continuation lines) prints {new_price} and {new_total}, and quantity {qty} x {new_price} = "
+            f"{new_total} -- the amount likely trails onto a continuation line because a wrapped "
+            f"description pushed it down; corrected to unit_price {new_price}, line_total {new_total}")
+
+
 def apply_line_item_guardrails(items_raw: list[dict[str, Any]] | None, invoice_text: str) -> list[str]:
     from decimal import Decimal
     if not isinstance(items_raw, list) or not items_raw:
@@ -1835,6 +1885,9 @@ def apply_line_item_guardrails(items_raw: list[dict[str, Any]] | None, invoice_t
         thousands_note = _repair_dot_thousands_quantity(it, invoice_text, idx)
         if thousands_note:
             notes.append(thousands_note)
+        continuation_note = _repair_amount_on_continuation_line(it, invoice_text, idx)
+        if continuation_note:
+            notes.append(continuation_note)
         qty, price, total = _dec(it.get("quantity")), _dec(it.get("unit_price")), _dec(it.get("line_total"))
         if qty is None or price is None or total is None or qty <= 0 or price <= 0:
             continue
@@ -1981,6 +2034,82 @@ def _repair_single_invoice_multi_currency_total(
         )
 
 
+def _repair_item_duplicated_across_tax_and_commercial_invoice(
+    header_raw: dict[str, Any], items_raw: list[dict[str, Any]] | None, notes: list[str] | None,
+) -> None:
+    """Some Indian export shipments bundle TWO invoice pages for the SAME
+    goods inside one PDF: a domestic GST "Tax Invoice" page (priced in INR,
+    with its own tax_amount/GST%) and a separate "Commercial Invoice" page in
+    the shipment's real trade currency (USD/EUR/...) used for customs. The
+    line-items extraction sometimes reads BOTH pages' pricing for the same
+    physical item as two separate line items instead of recognizing they
+    describe the item once each, in two currencies.
+
+    The giveaway: one of the rows' line_total already equals the WHOLE
+    invoice_total on its own. That cannot happen on a genuine multi-item
+    invoice -- the total is the SUM of every item, never equal to just one
+    of them while another, unrelated item also carries a real amount.
+    Confirmed real cases (GLASTRON LLP (BLR) folder): quantity 90 priced at
+    2328.15 (INR, line_total 209533.50, matching header tax_amount's taxable
+    base) duplicated as quantity 90 priced at 24.900 (USD, line_total
+    2241.00, exactly header.invoice_total) -- same part, same quantity, same
+    shipment, read twice.
+
+    Deliberately narrow: only acts when EVERY other item on the invoice
+    shares the matching row's quantity and also fails to reconcile with
+    invoice_total -- a genuine additional item elsewhere on the same invoice
+    is never touched, and nothing fires on an invoice with only one item or
+    with no item that already equals the full total."""
+    from decimal import Decimal
+    items = items_raw if isinstance(items_raw, list) else []
+    if len(items) < 2:
+        return
+    invoice_total = _to_decimal(header_raw.get("invoice_total"))
+    if invoice_total is None or invoice_total <= 0:
+        return
+    cent = Decimal("0.01")
+    matches = [
+        it for it in items
+        if isinstance(it, dict) and (lt := _to_decimal(it.get("line_total"))) is not None
+        and abs(lt - invoice_total) <= cent
+    ]
+    if len(matches) != 1:
+        return
+    keeper = matches[0]
+    keeper_qty = _to_decimal(keeper.get("quantity"))
+    if keeper_qty is None:
+        return
+    others = [it for it in items if it is not keeper and isinstance(it, dict)]
+    duplicates = [
+        it for it in others
+        if (q := _to_decimal(it.get("quantity"))) is not None and q == keeper_qty
+        and (lt := _to_decimal(it.get("line_total"))) is not None and lt > 0
+        and abs(lt - invoice_total) > cent
+    ]
+    if not duplicates or len(duplicates) != len(others):
+        return
+
+    for dup in duplicates:
+        kept_parts = keeper.setdefault("part_numbers", []) or []
+        for pn in dup.get("part_numbers") or []:
+            if pn and pn not in kept_parts:
+                kept_parts.append(pn)
+    if notes is not None:
+        dropped = ", ".join(
+            f"{d.get('line_total')} ({d.get('part_number') or d.get('product_description') or '?'})"
+            for d in duplicates
+        )
+        notes.append(
+            f"[line_items] dropped {len(duplicates)} row(s) ({dropped}) as the SAME item as the row "
+            f"whose line_total {keeper.get('line_total')} already equals the full invoice_total "
+            f"{invoice_total} -- this PDF bundles a domestic Tax Invoice (INR) and a foreign-currency "
+            f"Commercial Invoice for the same goods, both quantity {keeper_qty}, read as two line items "
+            f"instead of one."
+        )
+    dup_ids = {id(d) for d in duplicates}
+    items_raw[:] = [it for it in items if id(it) not in dup_ids]
+
+
 def apply_header_guardrails(
     header_raw: dict[str, Any] | None,
     items_raw: list[dict[str, Any]] | None,
@@ -2002,6 +2131,7 @@ def apply_header_guardrails(
             header_raw["net_realisable_amount"] = None
 
     _repair_single_invoice_multi_currency_total(header_raw, items_raw, notes)
+    _repair_item_duplicated_across_tax_and_commercial_invoice(header_raw, items_raw, notes)
 
     invoice_total = _to_float(header_raw.get("invoice_total"))
     if invoice_total is not None and (header_raw.get("currency") or "").strip().upper() != "INR":

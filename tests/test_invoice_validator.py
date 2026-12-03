@@ -606,6 +606,51 @@ def test_tax_set_out_in_a_table_reconciles_through_the_extracted_tax_amount():
     assert c.status == "PASS" and "tax_amount" in c.message
 
 
+_GST_ROUNDED_TOTAL_TEXT = (
+    "Taxable Amount(Rs) │ Tax Rate GST % │ TCS Amount │ Inv. Total\n"
+    "443005.00 │ 18 % │ 79740.90 │ 0.00 │ 522746.00\n"
+    "243112.50 │ 18 % │ 43760.25 │ 0.00 │ 286873.00\n"
+    "Total │ 686117.50 │ 123501.15 │ 0.00 │ 809619.00\n"
+)
+
+
+def test_tax_amount_explains_the_gap_within_a_whole_unit_rounding_allowance():
+    """Real case: 686117.50 (taxable) + 123501.15 (tax) = 809618.65, but the
+    invoice prints its own Inv. Total as 809619.00 -- a 0.35 gap from rounding
+    the grand total to the nearest rupee, with no "Round Off" line printed to
+    explain it. tax_amount is still the right adjustment; the residual is
+    just rounding, not a sign that a row was skipped."""
+    header = {"invoice_total": 809619.0, "tax_amount": 123501.15}
+    items = [{"line_total": 443005.0}, {"line_total": 243112.5}]
+    c = _totals_check(header, items, _GST_ROUNDED_TOTAL_TEXT)
+    assert c.status == "PASS"
+    assert "tax_amount" in c.message and "rounding allowance" in c.message
+    assert abs(float(c.difference) - 0.35) < 1e-6
+
+
+def test_rounding_allowance_never_applies_with_no_charge_candidate_at_all():
+    """The widened tolerance only ever kicks in on top of a real, printed
+    charge/tax amount that is itself matched -- a bare unexplained gap (no
+    tax_amount, no freight/discount line) must still fail, even when it is
+    well under one currency unit, so a genuinely wrong line amount is never
+    waved through as "just rounding"."""
+    items = [{"line_total": 1000.0}]
+    checks = validate_totals({"invoice_total": 1000.40}, items, "export", invoice_text="Grand Total 1000.40\n")
+    assert _find(checks, "LINE_ITEMS_INCOMPLETE").status == "ERROR"
+    assert _find(checks, "HEADER_LINE_TOTAL") is None
+
+
+def test_rounding_allowance_does_not_stretch_past_one_currency_unit():
+    """A leftover bigger than the rounding allowance (here 1.50, picked so it
+    clears AMOUNT_TOLERANCE yet still exceeds ROUNDING_TOLERANCE) is still a
+    real mismatch, not rounding, even with a genuine tax_amount candidate."""
+    header = {"invoice_total": 11801.50, "tax_amount": 1800.0}
+    text = "Taxable Value │ IGST Amount\n10,000.00 │ 1,800.00\nGrand Total │ 11,801.50\n"
+    checks = validate_totals(header, [{"line_total": 10000.0}], "export", invoice_text=text)
+    assert _find(checks, "LINE_ITEMS_INCOMPLETE").status == "ERROR"
+    assert _find(checks, "HEADER_LINE_TOTAL") is None
+
+
 def test_german_packing_freight_and_vat_explain_the_gap():
     text = "Zwischensumme │ 1000.00\nVerpackung │ 25.00\nFracht │ 50.00\nMwSt 19% │ 204.25\nGesamtbetrag │ 1279.25\n"
     c = _totals_check({"invoice_total": 1279.25}, [{"line_total": 600.0}, {"line_total": 400.0}], text)

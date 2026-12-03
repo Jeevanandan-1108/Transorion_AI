@@ -14,6 +14,15 @@ from invoice_extractor.validation.validate import _GSTIN_RE, _is_valid_ad_code
 
 AMOUNT_TOLERANCE = Decimal("0.05")
 
+# Many invoices round their own printed grand total to the nearest whole
+# currency unit (most commonly seen on Indian GST invoices) without printing
+# an explicit "Round Off" line to account for the difference -- e.g. taxable
+# 686117.50 + tax 123501.15 = 809618.65, printed as Inv. Total 809619.00.
+# Only used AFTER a real, printed charge/tax amount has already been matched
+# (see validate_totals): it never excuses an unexplained gap on its own, just
+# a sub-unit leftover once a genuine adjustment already accounts for the rest.
+ROUNDING_TOLERANCE = Decimal("1.00")
+
 RETRYABLE_RULES = {
     "REQUIRED_FIELD_MISSING",
     "QTY_X_UNIT_PRICE",
@@ -377,14 +386,13 @@ def validate_totals(
 
     calculated_total = sum(valid_amounts, Decimal("0"))
     diff = abs(calculated_total - invoice_total)
+    candidates = charge_candidates(invoice_text, header)
     if diff <= tolerance:
         checks.append(ValidationCheck(
             rule="HEADER_LINE_TOTAL", status="PASS", field="invoice_total",
             expected=calculated_total, actual=invoice_total, difference=diff,
         ))
-    elif (adjustments := reconcile(
-        calculated_total, invoice_total, charge_candidates(invoice_text, header), tolerance,
-    )) is not None:
+    elif (adjustments := reconcile(calculated_total, invoice_total, candidates, tolerance)) is not None:
         applied = ", ".join(f"{label} ({amt:+})" for label, amt in adjustments)
         checks.append(ValidationCheck(
             rule="HEADER_LINE_TOTAL", status="PASS", field="invoice_total",
@@ -395,6 +403,20 @@ def validate_totals(
             message=(
                 f"invoice_total {invoice_total} reconciles with the line total "
                 f"{calculated_total} after the adjustment(s) printed on the invoice: {applied}."
+            ),
+        ))
+    elif (adjustments := reconcile(calculated_total, invoice_total, candidates, ROUNDING_TOLERANCE)) is not None:
+        applied = ", ".join(f"{label} ({amt:+})" for label, amt in adjustments)
+        residual = abs(calculated_total + sum((amt for _, amt in adjustments), Decimal("0")) - invoice_total)
+        checks.append(ValidationCheck(
+            rule="HEADER_LINE_TOTAL", status="PASS", field="invoice_total",
+            expected=calculated_total + sum((amt for _, amt in adjustments), Decimal("0")),
+            actual=invoice_total, difference=residual,
+            message=(
+                f"invoice_total {invoice_total} reconciles with the line total {calculated_total} "
+                f"after the adjustment(s) printed on the invoice: {applied}, within a {residual} "
+                f"rounding allowance (the printed total is commonly rounded to the nearest whole "
+                f"currency unit)."
             ),
         ))
     elif invoice_total - calculated_total > tolerance:

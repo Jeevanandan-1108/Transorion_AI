@@ -5,7 +5,7 @@ from invoice_extractor.extraction.llm_extract import _split_combined_parts, _ocr
 from invoice_extractor.schema.templates_config import ITEM_SHEET_NAME
 from invoice_extractor.validation.invoice_validator import ValidationResult, _item_field
 
-_SPLIT_HEADER_FIELDS = ("invoice_number", "invoice_date", "invoice_total")
+_SPLIT_HEADER_FIELDS = ("invoice_number", "invoice_date", "invoice_total", "tax_amount", "payment_terms")
 
 
 def is_combined_document(header: dict[str, Any] | None) -> bool:
