@@ -56,7 +56,10 @@ Thumbs.db
 *.pt
 
 # Local run output / generated data -- not source, regenerated per run
-results/                # validation_success/ + validation_failed/ (api.py, main.py, batch.py)
+# (validation_success/ + validation_failed/, api.py, main.py, batch.py)
+results/
+# Generated validation report workbooks (charges.py / report writer)
+reports/
 received_pdfs/
 output/
 uploads/

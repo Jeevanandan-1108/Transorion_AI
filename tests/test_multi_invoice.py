@@ -48,6 +48,27 @@ def test_split_header_falls_back_to_repeating_an_unaligned_field():
     assert all(h["invoice_total"] == "100.0" for h in split)
 
 
+def test_split_header_splits_tax_amount_and_payment_terms_too():
+    """Real case (GLASTRON LLP (BLR), INPL2.pdf -- 3 bundled tax invoices):
+    tax_amount and payment_terms came back combined ("1320.70 / 1533.17 /
+    29894.90") the same way invoice_total does, but were not in the split
+    list -- every sub-invoice got the WHOLE combined string as its own
+    tax_amount, which can never parse as a number, so the tax-reconciliation
+    path (charge_candidates) could never fire and a real GST invoice looked
+    like it was short by its own tax amount."""
+    header = {
+        "invoice_number": "EXPU2/2627/0524 / EXPU2/2627/0525 / EXPU2/2627/0526",
+        "invoice_total": "8659.0 / 10051.0 / 195979.0",
+        "tax_amount": "1320.70 / 1533.17 / 29894.90",
+        "payment_terms": "60 DAYS FROM INVOICE / 60 DAYS FROM INVOICE / NET 60 DAYS",
+    }
+    split = split_header(header)
+    assert len(split) == 3
+    assert [h["tax_amount"] for h in split] == ["1320.70", "1533.17", "29894.90"]
+    assert split[0]["payment_terms"] == "60 DAYS FROM INVOICE"
+    assert split[2]["payment_terms"] == "NET 60 DAYS"
+
+
 def test_split_items_groups_by_exact_invoice_ref():
     items = [
         {"item_ser_no": 1, "invoice_ref": "INV-1"},

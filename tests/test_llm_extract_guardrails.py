@@ -619,6 +619,56 @@ def test_shift_repair_is_skipped_when_the_item_row_cannot_be_found():
     assert not any("unit_price" in n for n in notes)
 
 
+_FLOWSERVE_ROW = (
+    "                               08-AUG-26   │  10     306637.CBZ.0 BGL ME_FG;DWGREV:  02;PLUG, MAXFLO 4, 4\",  │ 84819090       │       15      │      299.23\n"
+    "                                                     00     │    CL 150/300, DN 100, PN 10/40, ECN 5801, ECN                        │                        4,488.45\n"
+    "                                                                 71244, EN 10088-3, 1.4418, QT 900 (Martensitic\n"
+)
+
+
+def _flowserve_item(price=19.948666666666668, total=2984.23):
+    return {"product_description": "BGL ME_FG;DWGREV: 02;PLUG, MAXFLO 4, 4\",",
+            "quantity": 15.0, "unit_price": price, "line_total": total}
+
+
+def test_amount_trailing_onto_a_continuation_line_is_recovered():
+    """Real Flowserve case: the model divided the printed unit_price (299.23)
+    by quantity to invent a wrong one (19.94...) and a garbled line_total,
+    because the extended-amount value trails onto the line below (pushed
+    down by a 5-line-wrapped description) instead of sharing the
+    quantity/unit_price row."""
+    items = [_flowserve_item()]
+    notes = llm_extract.apply_line_item_guardrails(items, _FLOWSERVE_ROW)
+    assert (items[0]["unit_price"], items[0]["line_total"]) == (299.23, 4488.45)
+    assert notes and "299.23" in notes[0] and "4488.45" in notes[0]
+
+
+def test_continuation_line_repair_defers_to_the_simpler_check_when_price_is_already_right():
+    """unit_price alone correct, only line_total wrong and printed elsewhere
+    in the row's own block -- left to the simpler, more specific "expected is
+    printed" check (with its own clearer message) instead of being relabeled
+    by this repair."""
+    items = [_flowserve_item(price=299.23, total=2984.23)]
+    notes = llm_extract.apply_line_item_guardrails(items, _FLOWSERVE_ROW)
+    assert (items[0]["unit_price"], items[0]["line_total"]) == (299.23, 4488.45)
+    assert notes and "not printed anywhere" in notes[0]
+
+
+def test_continuation_line_repair_leaves_a_correct_row_untouched():
+    items = [_flowserve_item(price=299.23, total=4488.45)]
+    notes = llm_extract.apply_line_item_guardrails(items, _FLOWSERVE_ROW)
+    assert (items[0]["unit_price"], items[0]["line_total"]) == (299.23, 4488.45)
+    assert notes == []
+
+
+def test_continuation_line_repair_skipped_when_the_block_has_no_unique_reconciling_pair():
+    row = "Part 306637.CBZ.00 BGL ME_FG some unrelated figure 12.34 and another 56.78\n"
+    items = [_flowserve_item()]
+    notes = llm_extract.apply_line_item_guardrails(items, row)
+    assert not any("do not reconcile" in n for n in notes)
+    assert (items[0]["unit_price"], items[0]["line_total"]) == (19.948666666666668, 2984.23)
+
+
 _ROW_4 = "4 │ 130 │ 8512 90 00 │ 402/T3156│WA REAR COMBI LAMP GUARD │ 3 │ NOS │ 4500576303 1010983380 │ 1.500 (KG) │ 4.500 │ IN │ 17.44 │ 52.32 │ 52.32\n"
 _ROW_9 = "9 │ 140 │ 8482 40 00 │ 917/02400│NEEDLE ROLLER BRG │ 2 │ NOS │ 4500576303 1010983380 │ 0.070 (KG) │ 0.140 │ SK │ 30.32 │ 60.64 │ 60.64\n"
 _ROW_22 = "22 │ 330 │ 7007 11 00 │ 334/Y0833│UPPER DOOR TINTED GLASS-RH │ 2 │ NOS │ 10182 │ 10.800 (KG) │ 21.600 │ IN │ 24.46 │ 48.92 │ 48.92\n"
@@ -1297,3 +1347,59 @@ def test_a_single_plain_invoice_total_is_left_alone():
     header = {"invoice_number": "INV-1", "invoice_total": 5000.0, "currency": "USD"}
     llm_extract.apply_header_guardrails(header, [{"line_total": 5000.0}], "")
     assert header["invoice_total"] == 5000.0
+
+
+# -- an item duplicated across a bundled Tax Invoice (INR) + Commercial Invoice --
+
+def test_duplicate_item_across_tax_and_commercial_invoice_is_dropped():
+    """Real case (GLASTRON LLP (BLR), INNNNNN.pdf): the PDF bundles a GST Tax
+    Invoice page (INR) and a Commercial Invoice page (USD) for the same 90
+    NOS of one part; both got read as separate line items."""
+    header = {"invoice_number": "EXPU2/2627/0576", "invoice_total": 2241.0,
+              "tax_amount": 37716.03, "currency": "USD"}
+    items = [
+        {"quantity": 90.0, "unit_price": 2328.15, "line_total": 209533.5,
+         "part_number": "714-196759-005", "part_numbers": ["714-196759-005"]},
+        {"quantity": 90.0, "unit_price": 24.9, "line_total": 2241.0,
+         "part_number": "714-196759-005-REV-A", "part_numbers": ["714-196759-005-REV-A"]},
+    ]
+    notes = []
+    llm_extract.apply_header_guardrails(header, items, "", notes=notes)
+    assert len(items) == 1
+    assert items[0]["line_total"] == 2241.0
+    assert "714-196759-005" in items[0]["part_numbers"]
+    assert notes and "bundles a domestic Tax Invoice" in notes[0]
+
+
+def test_duplicate_item_repair_requires_the_same_quantity():
+    """A different quantity means it is not the same physical item restated
+    in another currency -- two genuinely different items must both survive,
+    even though one of them happens to equal the whole invoice_total."""
+    header = {"invoice_total": 2241.0, "currency": "USD"}
+    items = [
+        {"quantity": 90.0, "unit_price": 2328.15, "line_total": 209533.5, "part_number": "A"},
+        {"quantity": 5.0, "unit_price": 448.2, "line_total": 2241.0, "part_number": "B"},
+    ]
+    llm_extract.apply_header_guardrails(header, items, "")
+    assert len(items) == 2
+
+
+def test_duplicate_item_repair_never_touches_a_genuine_third_item():
+    """Only acts when EVERY other item is the duplicate pattern -- a THIRD,
+    unrelated item (different quantity) on the same invoice must block the
+    repair entirely rather than guessing which of the other two to drop."""
+    header = {"invoice_total": 2241.0, "currency": "USD"}
+    items = [
+        {"quantity": 90.0, "unit_price": 2328.15, "line_total": 209533.5, "part_number": "A"},
+        {"quantity": 90.0, "unit_price": 24.9, "line_total": 2241.0, "part_number": "A-REV"},
+        {"quantity": 3.0, "unit_price": 100.0, "line_total": 300.0, "part_number": "C"},
+    ]
+    llm_extract.apply_header_guardrails(header, items, "")
+    assert len(items) == 3
+
+
+def test_duplicate_item_repair_skipped_with_a_single_item():
+    header = {"invoice_total": 2241.0, "currency": "USD"}
+    items = [{"quantity": 90.0, "unit_price": 24.9, "line_total": 2241.0, "part_number": "A"}]
+    llm_extract.apply_header_guardrails(header, items, "")
+    assert len(items) == 1

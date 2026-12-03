@@ -153,22 +153,50 @@ def find_charge_lines(text: str) -> list[tuple[str, Decimal]]:
     round-off is offered both ways. A line whose label does not start with such
     a word and whose other numbers multiply to the amount is an item row, not a
     charge, and is skipped -- otherwise a row the model left out could "explain"
-    its own absence from the line items."""
+    its own absence from the line items.
+
+    A long label can also wrap onto its own line, pushing its amount down to
+    the line right after it ("LESS: 100% OF RAW MATERIALS ARE OF U.S. ORIGIN
+    AND" on one line, the bare amount alone on the next) -- the same pattern
+    as a wrapped item description (rule 5) pushing a row's amount down. That
+    bare trailing figure is only taken when the line after the label has no
+    label text of its own in front of it; a continuation line that starts its
+    own text is unrelated and is left alone."""
     found: list[tuple[str, Decimal]] = []
     seen: set[tuple[str, Decimal]] = set()
-    for raw in (text or "").splitlines():
-        line = raw.replace("│", " ")
+    lines = [raw.replace("│", " ") for raw in (text or "").splitlines()]
+    for i, line in enumerate(lines):
         hit = _amount_on(line)
-        if hit is None:
-            continue
-        value, start, end = hit
-        label = re.sub(r"\s+", " ", line[:start]).strip(" :-=")
+        if hit is not None:
+            value, start, end = hit
+            label = re.sub(r"\s+", " ", line[:start]).strip(" :-=")
+            value_line = line
+        else:
+            label = re.sub(r"\s+", " ", line).strip(" :-=")
+            if not label or (_DEDUCTION_RE.search(label) is None and _CHARGE_RE.search(label) is None):
+                continue
+            value = start = end = None
+            value_line = ""
+            for nxt in lines[i + 1:i + 3]:
+                nxt_hit = _amount_on(nxt)
+                if nxt_hit is None:
+                    if nxt.strip():
+                        break
+                    continue
+                nxt_value, nxt_start, nxt_end = nxt_hit
+                if re.sub(r"\s+", " ", nxt[:nxt_start]).strip(" :-="):
+                    break
+                value, start, end = nxt_value, nxt_start, nxt_end
+                value_line = nxt
+                break
+            if value is None:
+                continue
         deduction = _DEDUCTION_RE.search(label) is not None
         if not deduction and _CHARGE_RE.search(label) is None:
             continue
-        if not _STARTS_WITH_KEYWORD_RE.match(label) and _is_item_row(line, value, start):
+        if not _STARTS_WITH_KEYWORD_RE.match(label) and _is_item_row(value_line, value, start):
             continue
-        sign = _explicit_sign(line, start, end)
+        sign = _explicit_sign(value_line, start, end)
         if deduction:
             signs: tuple[int, ...] = (-1,)
         elif sign is not None:

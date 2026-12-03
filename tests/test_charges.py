@@ -78,6 +78,39 @@ def test_agent_commission_is_not_a_charge():
     assert find_charge_lines("FOREIGN   AGENT  COMM   8% IN EURO:3933.04") == []
 
 
+def test_deduction_label_wrapped_onto_its_own_line_still_finds_its_amount():
+    """Real case (Globatronix (Bombay), GBXNAP-1072026 INV.pdf): the label is
+    long enough to wrap onto its own line, pushing the amount down to the
+    line right after it -- with no label text of its own, since it is purely
+    a continuation of the wrapped deduction."""
+    text = (
+        "LESS: 100% OF RAW MATERIALS ARE OF U.S. ORIGIN AND\n"
+        "                                                   15928.20\n"
+        "RECEVIED FREE OF COST FROM TELEDYNE RELAYS, USA.\n"
+    )
+    assert _amounts(text) == [D("-15928.20")]
+
+
+def test_wrapped_label_amount_is_not_taken_from_a_line_with_its_own_text():
+    """A continuation line that starts its own text in front of a number is
+    unrelated to the wrapped label above it and must not be misread as that
+    charge's amount."""
+    text = (
+        "LESS: 100% OF RAW MATERIALS ARE OF U.S. ORIGIN AND\n"
+        "Net Weight 12.00 Kgs.\n"
+    )
+    assert find_charge_lines(text) == []
+
+
+def test_wrapped_label_lookahead_does_not_cross_a_blank_gap_into_unrelated_text():
+    text = (
+        "LESS: 100% OF RAW MATERIALS ARE OF U.S. ORIGIN AND\n"
+        "\n"
+        "Some unrelated paragraph that happens to end in 42.00\n"
+    )
+    assert find_charge_lines(text) == []
+
+
 def test_extracted_tax_amount_counts_only_when_the_text_prints_it():
     table = "Taxable Value │ IGST Rate │ IGST Amount\n10,000.00 │ 18% │ 1,800.00\n"
     assert charge_candidates(table, {"tax_amount": 1800.0}) == [("tax_amount", D("1800"))]
