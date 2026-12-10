@@ -308,9 +308,10 @@ CRITICAL RULES FOR LINE ITEMS:
 18. Some invoices bundle a PACKING LIST alongside the commercial invoice, on the same or a later page -- a second table repeating the same part number/description with columns like "Net Wt.(Kgs)" / "Gross Wt.(Kgs)" / "Box No." / "Qty per box" / "Sr. No. of Box" instead of a rate and monetary amount. Do NOT treat a row from a packing-list-style table as a new line item, even though it has its own "quantity" and two numbers that LOOK like they could fill unit_price/line_total by position -- a weight in kilograms is not a price. Recognize this by the column headers (Net Wt., Gross Wt., Box No., Pkgs, Qty/per box) rather than by the row's position on the page. If the same part number/description already appears as a line item from the main pricing table, skip its packing-list repetition entirely rather than emitting a second line item with an empty or weight-derived price.
 19. This is a SINGLE, non-interactive call -- there is no follow-up turn, no human waiting to say "yes, continue", and no way for you to send a second message. You MUST return the COMPLETE "line_items" array, covering every row on every page, in this ONE response, no matter how many rows there are (tables with 100+ rows are normal for this task). NEVER truncate the array, NEVER summarize or sample only some rows, and NEVER end your response by asking whether to continue, offering to send the rest in batches, or describing what you would do next -- any such text is not valid JSON and breaks the caller, which cannot see or answer it. If the table is very large, work through it efficiently and tersely, but still emit every row's object in the final JSON.
 20. packages: THIS ITEM's OWN physical package count (cartons/cases/boxes/pallets/bags/drums -- whichever word this invoice uses), ONLY if a count is printed specifically within this item's own row or block, separately from any other item's count. Confirmed real case: an invoice's two line items each had their own package-count line (e.g. a "Total no. of Cartons" style label) printed right next to that item's own row -- 108 for item 1, 504 for item 2 (packed on different, item-specific pallet ranges) -- and these must stay 108 and 504 on their respective items, NEVER the same number on both, and NEVER their sum (612) on either. Do not confuse this with a single document-wide package count that covers ALL items together (that one is a header-level concept, not this field) -- if the ONLY package count on the invoice is a single whole-shipment figure with no item-specific breakdown, leave this field null on every item rather than guess or copy that one number onto every row. (numeric or null)
-21. If the PDF bundles other documents behind the invoice (purchase order, certificates of analysis, a transporter copy of the invoice, terms), take line items ONLY from the invoice's own item table, once; the same line repeated in those documents is not another item. BUT one item table that continues over several pages is ONE table: extract the rows of EVERY page, and do not skip a page because it repeats the invoice header.
+21. If the PDF bundles other documents behind the invoice (purchase order, certificates of analysis, a transporter copy of the invoice, terms), take line items ONLY from the invoice's own item table, once; the same line repeated in those OTHER, separate documents is not another item. BUT one item table that continues over several pages is ONE table: extract the rows of EVERY page, and do not skip a page because it repeats the invoice header. This rule is about a SEPARATE document repeating a row -- it never applies to two rows inside the invoice's own single item table, no matter how identical they look (see rule 24).
 22. Copy every digit of quantity, rate and amount as printed; never compute or "correct" a figure; null if not printed.
 23. country_of_origin: ONLY a per-row country-of-origin value printed in that row's own column (headed "COO", "Country of Origin" or "Origin"), copied as printed (e.g. "CN", "VN", "MX"). The shipper's / ship-from country is NOT an item's country of origin. Null when the table has no such column.
+24. NEVER drop, merge or skip a row of the invoice's OWN item table because it "looks like a duplicate" of another row elsewhere in that SAME table -- not even when the part number, quantity AND unit price are all identical to another row. Two (or more) rows under different PO/order headings that happen to print the exact same part number at the exact same quantity and rate are completely normal (the same part was simply ordered again on a later PO) and are EACH their own separate line item: every one of them belongs in line_items, with its own order_number. Only rule 17's test decides whether a row is a new item -- does THIS row carry its own quantity and amount -- never "does an identical-looking row already exist earlier in my output." Rule 21's "the same line repeated... is not another item" is ONLY about a line item appearing again in a genuinely SEPARATE document bundled behind the invoice (a purchase order copy, a certificate, a transporter's copy of the invoice) -- it NEVER means two distinct rows inside the invoice's own single item table, even if their values match exactly. Confirmed real case: invoice 2608008 (SEFEE) printed the same part number at qty 1 / rate 29.4202 three separate times, under three different PO headings (211900, 212000, 215000); the model treated the middle occurrence as a repeat of one of the others and silently dropped it, undercounting the invoice's own printed total by the dropped row's amount. Before you finalize line_items, COUNT the physical rows you can see printed in the table (on every page) and confirm your array has exactly that many entries -- if your count is short, you dropped a row exactly like this one, go back and find it.
 """
 
 
@@ -437,6 +438,25 @@ def item_core_real_fields(shipment_type: str) -> set[str]:
     return set(_GENERIC_TO_REAL_ITEM_FIELDS.get(shipment_type, {}).values())
 
 
+# Shipment types whose item sheet's own "long tail" (the columns left over
+# after item_core_real_fields) is small enough that asking for it in the SAME
+# call as the core fields (via extract_line_items's own "ADDITIONAL TEMPLATE
+# FIELDS" section, see _build_line_items_prompt) never comes close to the
+# per-call field budget the chunked calls are built around (CHUNK_SIZE=12 in
+# chunked_extraction.py) -- merged, the worst case among these four is SEZ
+# export's ITEM sheet at 5 core + 7 leftover = 12 fields, still at the same
+# cap a single chunk call would itself respect. For these, the orchestrator
+# folds the leftover fields into the core call and skips the now-redundant
+# chunk call for the item sheet entirely (export's separate DRAWBACK sheet
+# still gets its own chunk call -- it is a different row set, not mergeable).
+# Logysis/iCaffe are deliberately excluded: their item sheets carry far more
+# leftover fields than this budget allows in one call, which is exactly what
+# the chunking was built to handle for them.
+MERGE_EXTRA_FIELDS_INTO_ITEMS_CALL = frozenset(
+    {"export", "import", "SEZ export Template", "SEZ import Template"}
+)
+
+
 _GENERIC_ITEM_CONCEPTS: frozenset[str] = frozenset(
     generic for mapping in _GENERIC_TO_REAL_ITEM_FIELDS.values() for generic in mapping
 )
@@ -463,7 +483,13 @@ def _build_line_items_prompt(
 
     item_fields = schema.get(item_sheet_name, {}).get("fields", [])
     aliases = schema.get(item_sheet_name, {}).get("aliases", {})
-    covered = set(mapping.values())
+    # item_core_real_fields, not just this shipment_type's entry (if any) in
+    # _GENERIC_TO_REAL_ITEM_FIELDS -- that dict only has export/import, so for
+    # a _CORE_COLUMNS_FROM_TEMPLATE_FILE type (SEZ) `mapping` is always {},
+    # which would list EVERY item field as "extra" here, including the ones
+    # the base prompt already asks for under their generic name -- asking for
+    # the same value twice, under two different key names, in one response.
+    covered = item_core_real_fields(shipment_type)
     extra_fields = [f for f in item_fields if f not in covered]
     if extra_fields:
         lines = [
@@ -1057,6 +1083,21 @@ def _row_keys(item: dict[str, Any]) -> list[str]:
     part = str(item.get("part_number") or "").strip()
     if len(part) >= 4:
         keys.append(part.lower())
+    if keys:
+        return keys
+    # product_description is only a FALLBACK for rows with no usable part
+    # number -- a generic English translation of a part's category (e.g.
+    # "BACKSHELL") is routinely shared by several distinct part numbers on
+    # the same invoice, so using it as an always-on additional match (on
+    # top of an already-specific part_number) pulls in other items' rows
+    # too. Confirmed real case: 2608008 (SEFEE import invoice) -- row 4
+    # (part SE0650001236, desc "BACKSHELL", qty 1, already-correct
+    # unit_price/line_total 20.8342/20.83) matched a same-described but
+    # different part's row (SE0650020535, also "BACKSHELL") plus ITS
+    # neighboring row via the continuation window; those two unrelated
+    # rows happened to share quantity 3.00, which
+    # `_repair_shifted_price_columns` mistook for row 4's own duplicated
+    # Basic Value/Total and used to overwrite its already-correct values.
     desc = _squash_row(str(item.get("product_description") or ""))
     if len(desc) >= 8:
         keys.append(desc[:20])
@@ -1166,6 +1207,28 @@ def _money_counts(text: str):
     return counts
 
 
+_QTY_MARKED_RE = re.compile(
+    r"(?<![\d.,])(\d[\d.,]*[.,]\d{2})(?!\d|[.,]\d)\s*[│|]?\s*"
+    r"(?:EA(?:CH)?|NOS?|PC(?:S|E)?|KGS?|MTRS?|SETS?|UNITS?|LTRS?|PRS?|PAIRS?|BOX(?:ES)?|CTNS?|DOZ)\b",
+    re.IGNORECASE,
+)
+
+
+def _quantity_marked_values(text: str) -> set:
+    """Money-shaped tokens immediately followed by a unit-of-measure
+    abbreviation (EA, NOS, KG, M...) -- i.e. they are a QUANTITY column
+    value, not a price/amount, even though they match the same 2-decimal
+    shape `_money_counts` looks for."""
+    from decimal import Decimal, InvalidOperation
+    found = set()
+    for tok in _QTY_MARKED_RE.findall(text or ""):
+        try:
+            found.add(Decimal(re.sub(r"[.,]", "", tok[:-3]) + "." + tok[-2:]))
+        except InvalidOperation:
+            pass
+    return found
+
+
 def _repair_shifted_price_columns(item: dict[str, Any], invoice_text: str, row_no: int) -> str | None:
     from decimal import Decimal
     qty, price, total = _to_decimal(item.get("quantity")), _to_decimal(item.get("unit_price")), _to_decimal(item.get("line_total"))
@@ -1187,7 +1250,8 @@ def _repair_shifted_price_columns(item: dict[str, Any], invoice_text: str, row_n
     pairs = {
         (p, a)
         for block, counts in per_block
-        for a, n in counts.items() if n >= 2
+        for qty_marked in [_quantity_marked_values(block)]
+        for a, n in counts.items() if n >= 2 and a not in qty_marked
         for p in [(a / qty).quantize(decimal_one_cent)]
         if (p != a or qty == 1) and (p * qty).quantize(decimal_one_cent) == a and _price_printed(p, counts, block)
     }

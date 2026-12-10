@@ -1403,3 +1403,49 @@ def test_duplicate_item_repair_skipped_with_a_single_item():
     items = [{"quantity": 90.0, "unit_price": 24.9, "line_total": 2241.0, "part_number": "A"}]
     llm_extract.apply_header_guardrails(header, items, "")
     assert len(items) == 1
+
+
+# -- confirmed real case: 2608008 (SEFEE import invoice) -- a qty=1 row with
+# an already-correct multi-decimal unit_price got overwritten because its
+# generic English description ("BACKSHELL") was shared by a DIFFERENT part
+# number elsewhere on the invoice, and/or a neighboring unrelated row's own
+# quantity coincidentally matched another row's quantity --------------------
+
+_SEFEE_ROW = (
+    "SE0650001236 │ SI00650001236 │ RACCORD │ BACKSHELL │ 1.00 EA │ 20.8342 │ 20.83\n"
+    "SE0650020535 │ SI00650020535 │ CAPOT SUB-D │ BACKSHELL │ 3.00 EA │ 29.4202 │ 88.26\n"
+    "SE0650009399 │ SI00650009399 │ CONNECTEUR │ CONNECTOR │ 3.00 EA │ 32.6106 │ 97.83\n"
+)
+
+
+def test_a_description_shared_by_a_different_part_number_is_not_used_to_find_the_row():
+    """part_number is specific and already found the row; a generic
+    description it happens to share with a DIFFERENT part ("BACKSHELL" on
+    both RACCORD and CAPOT SUB-D) must not additionally pull in that other
+    part's row (and, through it, a third unrelated row) just because the
+    description also matches."""
+    items = [{"quantity": 1.0, "unit_price": 20.8342, "line_total": 20.83,
+              "part_number": "SE0650001236", "product_description": "BACKSHELL"}]
+    notes = llm_extract.apply_line_item_guardrails(items, _SEFEE_ROW)
+    assert notes == []
+    assert (items[0]["unit_price"], items[0]["line_total"]) == (20.8342, 20.83)
+
+
+_SEFEE_SAME_PO_ROW = (
+    "SE0650006702 │ SI00650006702 │ CONNECTEUR │ CONNECTOR │ 1.00 EA │ 42.3481 │ 42.35\n"
+    "SE0650020535 │ SI00650020535 │ CAPOT SUB-D │ BACKSHELL │ 1.00 EA │ 29.4202 │ 29.42\n"
+)
+
+
+def test_two_different_rows_sharing_the_same_quantity_do_not_corrupt_each_other():
+    """Two separate rows under the same PO heading, one right after the
+    other with no blank line or new PO heading in between (no row-number
+    column for `_source_row_blocks` to recognize as a new row): their
+    quantities happen to coincide (1.00 EA each), but that quantity-column
+    coincidence must never be mistaken for the current row's own
+    unit_price/line_total printed twice as Basic Value and Total."""
+    items = [{"quantity": 1.0, "unit_price": 42.3481, "line_total": 42.35,
+              "part_number": "SE0650006702", "product_description": "CONNECTOR"}]
+    notes = llm_extract.apply_line_item_guardrails(items, _SEFEE_SAME_PO_ROW)
+    assert notes == []
+    assert (items[0]["unit_price"], items[0]["line_total"]) == (42.3481, 42.35)
