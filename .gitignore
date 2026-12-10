@@ -84,3 +84,6 @@ FILES/
 prompts/
 credit_used.txt
 
+# Scratch workspace for ad-hoc scripts/docs -- not project source.
+OPEN_API/
+

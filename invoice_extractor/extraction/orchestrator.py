@@ -17,6 +17,7 @@ from invoice_extractor.extraction.llm_extract import (
     apply_header_guardrails,
     apply_line_item_guardrails,
     item_core_real_fields,
+    MERGE_EXTRA_FIELDS_INTO_ITEMS_CALL,
     _calculate_cost,
     _split_text_by_page,
     _split_combined_parts,
@@ -208,6 +209,7 @@ async def _extract_node(state: OrchestratorState) -> dict[str, Any]:
         extra = {"fine_chunks": True} if state.get("fine_next") else {}
         known_numbers = _split_combined_parts(header_raw.get("invoice_number"))
         known_invoice_numbers = known_numbers if len(known_numbers) > 1 else None
+        merge_extra_fields = state["shipment_type"] in MERGE_EXTRA_FIELDS_INTO_ITEMS_CALL
         items_call = extract_line_items(
             items_text, tables_text=state.get("tables_text", ""),
             model=model, api_key=state.get("api_key"),
@@ -216,10 +218,22 @@ async def _extract_node(state: OrchestratorState) -> dict[str, Any]:
             schema=state["schema"], shipment_type=state["shipment_type"],
             item_sheet_name=item_sheet_name,
             known_invoice_numbers=known_invoice_numbers,
-            include_extra_fields=False,
+            include_extra_fields=merge_extra_fields,
             **extra,
         )
         if attempt == 1:
+            # merge_extra_fields templates already get the item sheet's own
+            # long tail from the items call itself (see include_extra_fields
+            # above) -- excluding every one of its fields here (not just the
+            # core ones) means build_field_chunks finds nothing left to chunk
+            # for that sheet, so no redundant second call asks for the same
+            # fields again. Any OTHER sheet on the same template (export's
+            # DRAWBACK) is unaffected and still gets its own chunk call --
+            # it's a different row set that was never a candidate to merge.
+            item_sheet_exclude = (
+                set(state["schema"].get(item_sheet_name, {}).get("fields", []))
+                if merge_extra_fields else item_core_real_fields(state["shipment_type"])
+            )
             # The long-tail chunk call needs only the header's invoice numbers
             # (known_invoice_numbers), not the line items, so it runs alongside
             # the line-items call instead of after it.
@@ -228,7 +242,7 @@ async def _extract_node(state: OrchestratorState) -> dict[str, Any]:
                 extract_all_chunks(
                     state["invoice_text"], state.get("tables_text", ""),
                     state["schema"], item_sheet_name,
-                    item_core_real_fields(state["shipment_type"]),
+                    item_sheet_exclude,
                     model, api_key=state.get("api_key"),
                     shipment_type=state["shipment_type"],
                     known_invoice_numbers=known_invoice_numbers,

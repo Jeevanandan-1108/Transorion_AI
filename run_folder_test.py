@@ -56,7 +56,7 @@ from invoice_extractor.schema.templates_config import TEMPLATE_PATH
 # same -- that is the whole point of this script.
 # ======================================================================
 FOLDER_TO_TEST = (
-    r"D:\Jeeva\Projects\Transorian-langraph-uv\FILES\EXPORT\Globatronix (Bombay) MUM EXP 1\Globatronix (Bombay) MUM AIR EXP"
+    r"D:\Jeeva\Projects\Transorian-langraph-uv\FILES\EXPORT\HETERO\HETERO"
 )
 
 # Leave as None to auto-infer "export"/"import" from the folder path above;

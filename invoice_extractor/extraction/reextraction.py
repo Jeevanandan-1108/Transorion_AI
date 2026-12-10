@@ -12,6 +12,7 @@ from invoice_extractor.extraction.llm_extract import (
     apply_header_guardrails,
     apply_line_item_guardrails,
     item_core_real_fields,
+    MERGE_EXTRA_FIELDS_INTO_ITEMS_CALL,
     _calculate_cost,
     _to_float,
     _split_combined_parts,
@@ -141,12 +142,13 @@ async def extract_and_validate(
             extra = {"fine_chunks": True} if fine_next else {}
             known_numbers = _split_combined_parts(header_raw.get("invoice_number"))
             known_invoice_numbers = known_numbers if len(known_numbers) > 1 else None
+            merge_extra_fields = shipment_type in MERGE_EXTRA_FIELDS_INTO_ITEMS_CALL
             new_items, i_usage = await extract_line_items(
                 items_text, tables_text=tables_text, model=model, api_key=api_key,
                 feedback=items_feedback, previous_result=previous_items,
                 schema=schema, shipment_type=shipment_type, item_sheet_name=item_sheet_name,
                 known_invoice_numbers=known_invoice_numbers,
-                include_extra_fields=False,
+                include_extra_fields=merge_extra_fields,
                 **extra,
             )
             for k in total_usage:
@@ -165,9 +167,13 @@ async def extract_and_validate(
             fine_next = False
 
         if attempt == 1:
+            item_sheet_exclude = (
+                set(schema.get(item_sheet_name, {}).get("fields", []))
+                if merge_extra_fields else item_core_real_fields(shipment_type)
+            )
             chunk_sheets, chunk_usage = await extract_all_chunks(
                 invoice_text, tables_text, schema, item_sheet_name,
-                item_core_real_fields(shipment_type), model, api_key=api_key,
+                item_sheet_exclude, model, api_key=api_key,
                 shipment_type=shipment_type,
             )
             for k in total_usage:
