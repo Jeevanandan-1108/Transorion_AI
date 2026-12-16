@@ -1,10 +1,13 @@
 """Run every PDF inside ONE folder through the real extraction + validation
 pipeline (the exact same code path as a live API/queue run) and save each
-result's JSON grouped under that folder's own name, so one test batch never
-overwrites or mixes with another:
+result's JSON -- plus a copy of the source PDF right next to it, same name,
+one PDF to one JSON -- grouped under that folder's own name, so one test
+batch never overwrites or mixes with another:
 
     results/validation_success/<FOLDER NAME>/<file>.json
+    results/validation_success/<FOLDER NAME>/<file>.pdf
     results/validation_failed/<FOLDER NAME>/<file>.json
+    results/validation_failed/<FOLDER NAME>/<file>.pdf
 
 Also builds an Excel report inside the reports/ folder (created if it
 doesn't exist yet):
@@ -38,6 +41,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -84,12 +88,16 @@ def _parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
-def _save_result(result: dict, batch_name: str, used: set[str]) -> Path:
+def _save_result(result: dict, batch_name: str, used: set[str], pdf: Path | None = None) -> Path:
     """Same shape api._save_result uses, but grouped by this folder's own
     name (batch_name) instead of a new subfolder per file -- so a whole
     test run lands together and a re-run of the SAME folder is easy to
     find, while a name collision between two files still never overwrites
-    (the usual _2, _3... suffix)."""
+    (the usual _2, _3... suffix). When `pdf` is given, a copy of it is
+    saved right next to the JSON under the SAME name (one PDF, one JSON,
+    paired) -- api._save_result has no `pdf` to copy (its source is a temp
+    upload already gone by the time it runs), so this is this script's own
+    addition, not shared with the live API path."""
     subdir = "validation_success" if (result.get("validation") or {}).get("valid") else "validation_failed"
     folder = api.SAVE_DIR / subdir / batch_name
     folder.mkdir(parents=True, exist_ok=True)
@@ -103,6 +111,8 @@ def _save_result(result: dict, batch_name: str, used: set[str]) -> Path:
     used.add(key)
     path = folder / f"{name}.json"
     path.write_text(json.dumps(api.apply_output_shape(result), indent=2, ensure_ascii=False), encoding="utf-8")
+    if pdf is not None:
+        shutil.copy2(pdf, folder / f"{name}{pdf.suffix}")
     return path
 
 
@@ -136,7 +146,7 @@ async def _run(folder: Path, shipment_type: str | None, model: str, concurrency:
                     "validation": {"valid": False, "status": "ERROR", "errors": [], "warnings": []},
                 }
             dt = time.perf_counter() - t0
-            out_path = _save_result(result, batch_name, used)
+            out_path = _save_result(result, batch_name, used, pdf=pdf)
             status = (result.get("validation") or {}).get("status", "ERROR")
             print(f"[{i + 1}/{len(pdfs)}] {pdf.name} -> {status} ({dt:.1f}s) -> {out_path}", flush=True)
             results[i] = result
@@ -259,3 +269,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+ 
