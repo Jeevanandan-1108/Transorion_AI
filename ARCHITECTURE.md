@@ -242,7 +242,7 @@ never be committed.
 | `EXTRACTOR_SAVE_DIR` | no | `./results` | where results get saved |
 | `EXTRACTOR_PDF_DIR` | no | `./received_pdfs` | where `/save-pdf` uploads land |
 | `OUTPUT_SHAPE_CONFIG` | no | — | `output_shape.py` — path to a JSON file shaping the final result; blank = full output |
-| `EXTRACTOR_CALLBACK_URL` | no | `http://192.168.2.46:8765/process_invoices/` | `/save-pdf` results callback (empty string disables it) |
+| `EXTRACTOR_CALLBACK_URL` | no | `https://api-medha.colanapps.in/process_invoices/` | `/save-pdf` results callback (empty string disables it) |
 | `EXTRACTOR_CALLBACK_API_KEY` / `_BEARER_TOKEN` | no | — | sent as `X-API-KEY` / `Authorization: Bearer ...` on the callback |
 | `DB_NAME` / `DB_USER` / `DB_PASSWORD` / `DB_HOST` / `DB_PORT` | `db_worker.py` only | `DB_PORT=5432` | Postgres connection |
 | `POLL_SECONDS` | no | `10` | `db_worker.py` fallback poll interval (also LISTENs on `job_queued`) |

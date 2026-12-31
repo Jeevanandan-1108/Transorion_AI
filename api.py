@@ -606,7 +606,7 @@ def _document_type(extraction_method: str | None) -> str | None:
 
 
 def _callback_config() -> tuple[str, dict[str, str]]:
-    url = os.environ.get("EXTRACTOR_CALLBACK_URL", "http://192.168.2.46:8765/process_invoices/")
+    url = os.environ.get("EXTRACTOR_CALLBACK_URL", "https://api-medha.colanapps.in/process_invoices/")
     headers = {"Content-Type": "application/json"}
     if os.environ.get("EXTRACTOR_CALLBACK_API_KEY"):
         headers["X-API-KEY"] = os.environ["EXTRACTOR_CALLBACK_API_KEY"]
